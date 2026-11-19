@@ -1,6 +1,6 @@
 # DATA-001｜沪深 ETF 日线小样本计划（待批准）
 
-**本轮只做设计，未拉行情。** [Sprint 0 门禁](SPRINT_0.md)不变：模型对账、Teams 失败恢复和 Agent 工作区权限验证尚未全部完成。真实采样须同时满足前置门禁、数据使用范围确认及项目负责人批准；未满足时只可继续合成测试准备。
+**负责人已批准优先核实 BaoStock、仅做合成测试；未批准拉行情。** [Sprint 0 门禁](SPRINT_0.md)不变：模型对账、Teams 失败恢复和 Agent 工作区权限验证尚未全部完成。真实采样须同时满足前置门禁、数据使用范围确认及项目负责人批准；未满足时只可继续合成测试准备。
 
 ## 候选来源
 
@@ -8,6 +8,12 @@
 |---|---|---|
 | BaoStock | [官方接口说明](https://baostock.com/article/181)列出 ETF 历史 K 线和日历，并提及免费节点限频 | 优先核实候选；先确认允许本地保存和非商业研究、ETF 历史覆盖及单位，未跑接口、不锁依赖 |
 | Tushare | [ETF 日线](https://tushare.pro/document/2?doc_id=127)标注接口门槛 5000 积分；[权限汇总](https://tushare.pro/wctapi/documents/108.md)的信息不同；[服务协议](https://tushare.pro/document/1?doc_id=405)列明个人、非商业、个人查看限制 | 仅备选；以当前账户权限和书面许可确认本地程序化保存、研究及保留范围。不自动注册、充值或上传原始数据 |
+
+BaoStock 文档核对：日线参数候选为 `frequency="d"`、`adjustflag="3"`；[官方知识库](https://www.baostock.com/mainContent?file=pythonAPI.md)另列按日 ETF 快照 `query_daily_history_k_ETF`。搜索索引可见接口说明，但直取页面仅得到网页壳；不能确认 2025 年一季度的 ETF 历史覆盖或字段单位。[免责声明](https://baostock.com/disclaimer)的索引摘要含知识产权限制，不是行情留存许可。数据使用范围待供应商确认，未运行任何行情接口。
+
+## 已完成的离线验证
+
+[合成日线测试](../tests/sprint0/test_etf_daily_contract.py)覆盖正常样本、零量额、缺行、重复、日历外日期、错误复权标记、OHLC、负量额及非有限或空数值。全部 Sprint 0 测试 12 项通过，Ruff 通过。该校验仅用于固定合成样本，由主控实现和执行，不是生产适配器或独立 GLM 验收。未安装 BaoStock SDK、未连接行情服务。
 
 ## 样本与验收
 
