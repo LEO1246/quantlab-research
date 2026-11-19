@@ -42,6 +42,12 @@ py -3.14 -m venv D:/quant-s0-env-rebuild
 
 同轮复查当前会话仅列 `openai-codex`，未取得隔离 Profile 的路由或任务板能力，未发任何生成请求。AGENT-003 跨模型依赖/失败恢复还须在 `sprint0-lab` 中实测；单模型聊天成功不满足门禁。
 
+## Teams 部分实测（AGENT-003）
+
+负责人转交的 `sprint0-lab` 运行报告显示：`calc-ds` 以 `deepseek/deepseek-flash` 返回 `-1`；`task-2` 在 `task-1` 未完成时 `ready:false`、`blockedBy:["task-1"]`，完成后 `ready:true`。`zai/glm-5.3-flash` 委派在 Session 模型授权阶段被拒，未调用智谱；任务板 `completed` 不计为 GLM 核对通过。`task-3` 修改了预期值，只计为本地模拟练习，不计为保留原验收标准的失败恢复证据。环境变量未设置不能据此确认 DSH 本地凭据缺失，且当前错误未到认证阶段。
+
+复测：仅在 `sprint0-lab` 的子 Agent 模型设置中允许 `deepseek/deepseek-flash` 与 `zai/glm-5.3-flash`，保存后新建顶层会话，先枚举授权路由再实际委派。新测试固定正确预期 `-1`，若验证恢复，应故意注入错误结果后重跑，不修改预期；遇配置或认证阻塞保持任务未完成。依据：[DSH 官方子 Agent 模型授权](https://github.com/deepseek-ai/deepseek-harness/blob/39163dd30f703a79079e2d2446545cff3c453738/docs/upgrade-guide/v0.2.1-rc.1/subagent-control-tools/guide.zh.md)。
+
 ## API 当时未放行（AGENT-002，历史记录）
 
 后续负责人已确认不符合 Gemini 地区规则并指定 GLM-5.3 接替；现行安排见[模型矩阵](MODEL_MATRIX.md)。下方保留当时的盘点和方案，不再执行 Gemini 接入。
