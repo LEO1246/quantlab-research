@@ -48,6 +48,8 @@ py -3.14 -m venv D:/quant-s0-env-rebuild
 
 复测：仅在 `sprint0-lab` 的子 Agent 模型设置中允许 `deepseek/deepseek-flash` 与 `zai/glm-5.3-flash`，保存后新建顶层会话，先枚举授权路由再实际委派。新测试固定正确预期 `-1`，若验证恢复，应故意注入错误结果后重跑，不修改预期；遇配置或认证阻塞保持任务未完成。依据：[DSH 官方子 Agent 模型授权](https://github.com/deepseek-ai/deepseek-harness/blob/39163dd30f703a79079e2d2446545cff3c453738/docs/upgrade-guide/v0.2.1-rc.1/subagent-control-tools/guide.zh.md)。
 
+补测（负责人回传）：当前 DSH 窗口中新会话实际委派 `zai/glm-5.3-flash`，独立返回 `101 − 100 − 2 = −1`；未替换模型、未读写项目文件。计为 GLM 子 Agent 路由与结果回传通过，不等于在同一 Teams 任务链中完成跨模型依赖或失败重试，也未验收 GLM-5.3 只读审查。
+
 ## API 当时未放行（AGENT-002，历史记录）
 
 后续负责人已确认不符合 Gemini 地区规则并指定 GLM-5.3 接替；现行安排见[模型矩阵](MODEL_MATRIX.md)。下方保留当时的盘点和方案，不再执行 Gemini 接入。
