@@ -6,8 +6,8 @@
 |---|---|---|
 | 主控/核心开发候选 | ChatGPT 订阅 `openai-codex/gpt-6.2-sol` | 两个同模型子 Agent 返回结果；未核对官方用量或社区插件合规性 |
 | 核心开发候选 | DSH 官方原生 Codex Subagent | 盘点时未安装，待隔离验证 |
-| 数据和常规开发 | DeepSeek Flash 官方 API | 负责人报告 `sprint0-lab` 合成请求成功；精确返回模型及账单未核验 |
-| 独立测试 | 智谱 GLM Flash 官方 API | 负责人报告 `sprint0-lab` 合成请求成功；精确返回模型及账单未核验 |
+| 数据和常规开发 | `deepseek-official/deepseek-flash` | 负责人回传的团队运行时记录显示合成任务成功；供应商逐请求用量未对账 |
+| 独立测试 | `zai/glm-5.3-flash` | 同一团队中依赖 DeepSeek 的独立合成核对成功；供应商逐请求用量未对账 |
 | 高风险审查 | 智谱 [GLM-5.3](https://docs.bigmodel.cn/cn/guide/models/text/glm-5.3)，模型 ID `glm-5.3` | 负责人报告 `sprint0-lab` 合成请求成功；审查权限及账单未核验 |
 
 2026-11-20 烟测：三路各约 10k token（负责人报告，未取得逐请求 token 拆分及扣费；不将其作为编码周基线）。仅通过交互连通性，不代表子 Agent 编排、官方用量对账或高风险审查已验收。

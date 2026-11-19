@@ -50,6 +50,15 @@ py -3.14 -m venv D:/quant-s0-env-rebuild
 
 补测（负责人回传）：当前 DSH 窗口中新会话实际委派 `zai/glm-5.3-flash`，独立返回 `101 − 100 − 2 = −1`；未替换模型、未读写项目文件。计为 GLM 子 Agent 路由与结果回传通过，不等于在同一 Teams 任务链中完成跨模型依赖或失败重试，也未验收 GLM-5.3 只读审查。
 
+### `sprint0-smoke`：跨模型正常路径通过（负责人回传）
+
+| 任务 | 运行时成员路由 | 依赖 | 结果 |
+|---|---|---|---|
+| t1 / A | `deepseek-official/deepseek-flash` | 无 | `RESULT=-1`，attempt 1 完成 |
+| t2 / B | `zai/glm-5.3-flash` | t1 | `RESULT=-1`，attempt 1 完成 |
+
+A 完成前 B 为 `pending`、attempt 0，未调度；A 完成后 B 为 `claimed`、attempt 1。B 未获提供 A 的答案；固定验收值 `-1` 未修改。证据来源为负责人转交的团队运行时状态及成员输出，未以供应商逐请求记录交叉核验。旧记录中的 `deepseek/deepseek-flash` 不作为本次实际路由；未用 `deepseek-account` 代测。两次调用均成功，失败恢复未触发；未测试权限拒绝或 GLM-5.3 只读审查。报告称未读写项目文件或访问真实数据，团队已归档。
+
 ## API 当时未放行（AGENT-002，历史记录）
 
 后续负责人已确认不符合 Gemini 地区规则并指定 GLM-5.3 接替；现行安排见[模型矩阵](MODEL_MATRIX.md)。下方保留当时的盘点和方案，不再执行 Gemini 接入。
