@@ -26,7 +26,9 @@ DSH_HOME=D:/quant-s0-dsh-home '/d/DSH/resources/runtime/cli/bin/dsh.cmd' \
   --profile sprint0-lab --from-default-profile web --dump-config
 ```
 
-## API 仍未放行（AGENT-002）
+## API 当时未放行（AGENT-002，历史记录）
+
+后续负责人已确认不符合 Gemini 地区规则并指定 GLM-5.3 接替；现行安排见[模型矩阵](MODEL_MATRIX.md)。下方保留当时的盘点和方案，不再执行 Gemini 接入。
 
 当前子 Agent 枚举只显示 `openai-codex`；本 shell 未发现 DeepSeek、GLM、Gemini 常用 API key 环境变量。没有验证任何账号的地区、账单或余额，不读取日常凭据存储；未发生成请求、充值或 API 费用。本机所在时区不代表 Google 服务资格。
 
