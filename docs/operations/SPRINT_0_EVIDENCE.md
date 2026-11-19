@@ -26,6 +26,22 @@ DSH_HOME=D:/quant-s0-dsh-home '/d/DSH/resources/runtime/cli/bin/dsh.cmd' \
   --profile sprint0-lab --from-default-profile web --dump-config
 ```
 
+## Windows 测试环境（ENV-001 部分通过）
+
+在两个独立 venv 中安装及重建 Python 3.14 环境，未更改全局 Python。以下命令在 `D:/quant` 执行，目标 venv 应为新目录：
+
+```bash
+py -3.14 -m venv D:/quant-s0-env-rebuild
+/d/quant-s0-env-rebuild/Scripts/python.exe -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: -r tests/sprint0/requirements-win-py314.txt
+/d/quant-s0-env-rebuild/Scripts/python.exe -m pip check
+/d/quant-s0-env-rebuild/Scripts/python.exe -B -m pytest -p no:cacheprovider -q tests/sprint0
+/d/quant-s0-env-rebuild/Scripts/ruff.exe check --no-cache _sprint0_poc.py tests/sprint0
+```
+
+实测 Python 3.14.6、pytest 9.0.3、Ruff 0.15.0：pip 无坏依赖，pytest `3 passed`（原 5 条独立断言的包装 + 两个负对照），Ruff `All checks passed!`。只锁定 Windows 烟测工具链的版本，未锁正式量化依赖、未做类型检查、未验收真实金融规则。
+
+同轮复查当前会话仅列 `openai-codex`，未取得隔离 Profile 的路由或任务板能力，未发任何生成请求。AGENT-003 跨模型依赖/失败恢复还须在 `sprint0-lab` 中实测；单模型聊天成功不满足门禁。
+
 ## API 当时未放行（AGENT-002，历史记录）
 
 后续负责人已确认不符合 Gemini 地区规则并指定 GLM-5.3 接替；现行安排见[模型矩阵](MODEL_MATRIX.md)。下方保留当时的盘点和方案，不再执行 Gemini 接入。

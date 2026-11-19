@@ -1,0 +1,8 @@
+# Windows Python 3.14 smoke environment only; not platform dependencies.
+colorama==0.4.6
+iniconfig==2.3.1
+packaging==26.3
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.0.3
+ruff==0.15.0
