@@ -1,0 +1,49 @@
+{
+  "schema": "research-entry-001/config/v1",
+  "symbols": [
+    "SYN.A",
+    "SYN.B",
+    "SYN.C"
+  ],
+  "mode": "per_symbol",
+  "initial_cash": "100000",
+  "position_budget": "10000",
+  "fee_rate": "0.0003",
+  "data": {
+    "kind": "json",
+    "path": "data/synthetic3.json"
+  },
+  "tracks": {
+    "signal": {
+      "name": "synthetic-signal",
+      "kind": "raw",
+      "source": "synthetic3.json",
+      "snapshot_version": "synthetic/v1",
+      "available_at": "close"
+    },
+    "execution": {
+      "name": "synthetic-execution",
+      "kind": "raw",
+      "source": "synthetic3.json",
+      "snapshot_version": "synthetic/v1",
+      "available_at": "close"
+    }
+  },
+  "events": [
+    {
+      "symbol": "SYN.B",
+      "session": "2025-01-07",
+      "can_buy": false,
+      "can_sell": false,
+      "reason": "full-day suspension (synthetic)",
+      "basis": "synthetic fixture",
+      "stale_ok": true,
+      "missing_bar": false,
+      "open_valid_at": "session_open"
+    }
+  ],
+  "default_direction_state": "assumed_open",
+  "expected": {
+    "data_sha256": "ebcff65ff7350a56e657f0ad99046b4fed61370af663d07c9f08a29827b32257"
+  }
+}

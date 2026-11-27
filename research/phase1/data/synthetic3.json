@@ -1,0 +1,20 @@
+{
+  "sessions": ["2025-01-02", "2025-01-03", "2025-01-06", "2025-01-07", "2025-01-08"],
+  "rows": [
+    {"symbol": "SYN.A", "session": "2025-01-02", "open_milli": 1000, "close_milli": 1000},
+    {"symbol": "SYN.B", "session": "2025-01-02", "open_milli": 2000, "close_milli": 2000},
+    {"symbol": "SYN.C", "session": "2025-01-02", "open_milli": 4000, "close_milli": 4000},
+    {"symbol": "SYN.A", "session": "2025-01-03", "open_milli": 1005, "close_milli": 1100},
+    {"symbol": "SYN.B", "session": "2025-01-03", "open_milli": 2000, "close_milli": 2000},
+    {"symbol": "SYN.C", "session": "2025-01-03", "open_milli": 4000, "close_milli": 3960},
+    {"symbol": "SYN.A", "session": "2025-01-06", "open_milli": 1105, "close_milli": 1120},
+    {"symbol": "SYN.B", "session": "2025-01-06", "open_milli": 2010, "close_milli": 2040},
+    {"symbol": "SYN.C", "session": "2025-01-06", "open_milli": 3960, "close_milli": 3900},
+    {"symbol": "SYN.A", "session": "2025-01-07", "open_milli": 1120, "close_milli": 1110},
+    {"symbol": "SYN.B", "session": "2025-01-07", "open_milli": 2040, "close_milli": 2100},
+    {"symbol": "SYN.C", "session": "2025-01-07", "open_milli": 3900, "close_milli": 3920},
+    {"symbol": "SYN.A", "session": "2025-01-08", "open_milli": 1110, "close_milli": 1105},
+    {"symbol": "SYN.B", "session": "2025-01-08", "open_milli": 2100, "close_milli": 2110},
+    {"symbol": "SYN.C", "session": "2025-01-08", "open_milli": 3920, "close_milli": 3910}
+  ]
+}
