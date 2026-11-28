@@ -1,0 +1,52 @@
+{
+  "schema": "phase3.batch/v1",
+  "question": "\u53cc\u5468\u8c03\u4ed3\u662f\u5426\u964d\u4f4e\u6362\u624b\u4e0e\u8d39\u7528\uff0c\u4ee3\u4ef7\u662f\u4ec0\u4e48\uff1f",
+  "baseline": "Phase-2-Complete",
+  "dataset": {
+    "kind": "synthetic",
+    "path": "fixtures/prices.json",
+    "sha256": "da38461fd8661dd6f4b40bf71a8b7d338752da3bedcdac8ed410cdfd35e91d29",
+    "calendar_path": "fixtures/calendar.json",
+    "calendar_sha256": "651ca0ee3204ffd7e732691c08469f1cfb8e1e3a0388fe6cac8b0c7a35602650"
+  },
+  "common": {
+    "symbols": [
+      "SYN.A",
+      "SYN.B",
+      "SYN.C",
+      "SYN.D"
+    ],
+    "window": {
+      "first": "2025-01-06",
+      "last": "2025-02-14"
+    },
+    "initial_cash": "100000",
+    "portfolio_budget": "10000",
+    "per_symbol_budget": "5000",
+    "fee_rate": "0.0003",
+    "mode": "per_symbol",
+    "biweekly_anchor_monday": "2025-01-06",
+    "benchmarks": [
+      "cash",
+      "fixed_hold"
+    ]
+  },
+  "experiments": [
+    {
+      "id": "weekly-top2",
+      "strategy": "top2",
+      "cadence": "weekly"
+    },
+    {
+      "id": "biweekly-top2",
+      "strategy": "top2",
+      "cadence": "biweekly"
+    },
+    {
+      "id": "intentional-failure",
+      "strategy": "top2",
+      "cadence": "invalid-for-test",
+      "expected_failure": "INVALID_CADENCE"
+    }
+  ]
+}
