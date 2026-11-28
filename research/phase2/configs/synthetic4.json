@@ -1,0 +1,98 @@
+{
+  "schema": "phase2-multi-etf/config/v1",
+  "symbols": [
+    "sh.510100",
+    "sh.510200",
+    "sh.510300",
+    "sh.510400"
+  ],
+  "mode": "per_symbol",
+  "default_direction_state": "assumed_open",
+  "initial_cash": "100000",
+  "portfolio_budget": "10000",
+  "per_symbol_budget": "5000",
+  "fee_rate": "0.0003",
+  "calendar": [
+    "2025-01-06",
+    "2025-01-07",
+    "2025-01-08",
+    "2025-01-09",
+    "2025-01-10",
+    "2025-01-13",
+    "2025-01-14",
+    "2025-01-15",
+    "2025-01-16",
+    "2025-01-17",
+    "2025-01-20",
+    "2025-01-21",
+    "2025-01-22",
+    "2025-01-23",
+    "2025-01-24",
+    "2025-01-27",
+    "2025-01-28",
+    "2025-01-29",
+    "2025-01-30",
+    "2025-01-31",
+    "2025-02-03",
+    "2025-02-04",
+    "2025-02-05",
+    "2025-02-06",
+    "2025-02-07",
+    "2025-02-10",
+    "2025-02-11",
+    "2025-02-12",
+    "2025-02-13",
+    "2025-02-14"
+  ],
+  "window": {
+    "first": "2025-01-06",
+    "last": "2025-01-31"
+  },
+  "tracks": {
+    "signal": {
+      "name": "synthetic-raw",
+      "kind": "raw",
+      "source": "synthetic",
+      "snapshot_version": "v1",
+      "available_at": "close"
+    },
+    "execution": {
+      "name": "synthetic-raw",
+      "kind": "raw",
+      "source": "synthetic",
+      "snapshot_version": "v1",
+      "available_at": "close"
+    }
+  },
+  "data": {
+    "kind": "json",
+    "path": "data/synthetic4.json"
+  },
+  "expected": {
+    "data_sha256": "cef8d256beacb9525bd002c86a619eba45f5889e4bdf36c8d3adae0ff5eb072c"
+  },
+  "events": [
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-13",
+      "can_buy": false,
+      "can_sell": false,
+      "reason": "synthetic full-day halt",
+      "basis": "synthetic",
+      "open_valid_at": "session_open",
+      "missing_bar": true,
+      "stale_ok": true
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-20",
+      "can_buy": false,
+      "can_sell": false,
+      "reason": "synthetic late resume (open not tradable)",
+      "basis": "synthetic",
+      "open_valid_at": "later",
+      "missing_bar": false,
+      "stale_ok": false
+    }
+  ]
+}

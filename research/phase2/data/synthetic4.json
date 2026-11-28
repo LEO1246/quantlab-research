@@ -1,0 +1,500 @@
+{
+  "sessions": [
+    "2025-01-06",
+    "2025-01-07",
+    "2025-01-08",
+    "2025-01-09",
+    "2025-01-10",
+    "2025-01-13",
+    "2025-01-14",
+    "2025-01-15",
+    "2025-01-16",
+    "2025-01-17",
+    "2025-01-20",
+    "2025-01-21",
+    "2025-01-22",
+    "2025-01-23",
+    "2025-01-24",
+    "2025-01-27",
+    "2025-01-28",
+    "2025-01-29",
+    "2025-01-30",
+    "2025-01-31"
+  ],
+  "rows": [
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-06",
+      "open_milli": 1000,
+      "close_milli": 1015
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-07",
+      "open_milli": 1015,
+      "close_milli": 1030
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-08",
+      "open_milli": 1030,
+      "close_milli": 1045
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-09",
+      "open_milli": 1045,
+      "close_milli": 1061
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-10",
+      "open_milli": 1061,
+      "close_milli": 1077
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-13",
+      "open_milli": 1077,
+      "close_milli": 1079
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-14",
+      "open_milli": 1079,
+      "close_milli": 1081
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-15",
+      "open_milli": 1081,
+      "close_milli": 1083
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-16",
+      "open_milli": 1083,
+      "close_milli": 1085
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-17",
+      "open_milli": 1085,
+      "close_milli": 1087
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-20",
+      "open_milli": 1087,
+      "close_milli": 1090
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-21",
+      "open_milli": 1090,
+      "close_milli": 1093
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-22",
+      "open_milli": 1093,
+      "close_milli": 1096
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-23",
+      "open_milli": 1096,
+      "close_milli": 1099
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-24",
+      "open_milli": 1099,
+      "close_milli": 1102
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-27",
+      "open_milli": 1102,
+      "close_milli": 1109
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-28",
+      "open_milli": 1109,
+      "close_milli": 1116
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-29",
+      "open_milli": 1116,
+      "close_milli": 1123
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-30",
+      "open_milli": 1123,
+      "close_milli": 1130
+    },
+    {
+      "symbol": "sh.510100",
+      "session": "2025-01-31",
+      "open_milli": 1130,
+      "close_milli": 1137
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-06",
+      "open_milli": 1000,
+      "close_milli": 1005
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-07",
+      "open_milli": 1005,
+      "close_milli": 1010
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-08",
+      "open_milli": 1010,
+      "close_milli": 1015
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-09",
+      "open_milli": 1015,
+      "close_milli": 1020
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-10",
+      "open_milli": 1020,
+      "close_milli": 1025
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-13",
+      "open_milli": 1025,
+      "close_milli": 1046
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-14",
+      "open_milli": 1046,
+      "close_milli": 1067
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-15",
+      "open_milli": 1067,
+      "close_milli": 1088
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-16",
+      "open_milli": 1088,
+      "close_milli": 1110
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-17",
+      "open_milli": 1110,
+      "close_milli": 1132
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-20",
+      "open_milli": 1132,
+      "close_milli": 1137
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-21",
+      "open_milli": 1137,
+      "close_milli": 1142
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-22",
+      "open_milli": 1142,
+      "close_milli": 1147
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-23",
+      "open_milli": 1147,
+      "close_milli": 1152
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-24",
+      "open_milli": 1152,
+      "close_milli": 1157
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-27",
+      "open_milli": 1157,
+      "close_milli": 1159
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-28",
+      "open_milli": 1159,
+      "close_milli": 1161
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-29",
+      "open_milli": 1161,
+      "close_milli": 1163
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-30",
+      "open_milli": 1163,
+      "close_milli": 1165
+    },
+    {
+      "symbol": "sh.510200",
+      "session": "2025-01-31",
+      "open_milli": 1165,
+      "close_milli": 1167
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-06",
+      "open_milli": 1000,
+      "close_milli": 992
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-07",
+      "open_milli": 992,
+      "close_milli": 984
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-08",
+      "open_milli": 984,
+      "close_milli": 976
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-09",
+      "open_milli": 976,
+      "close_milli": 968
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-10",
+      "open_milli": 968,
+      "close_milli": 960
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-13",
+      "open_milli": 960,
+      "close_milli": 972
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-14",
+      "open_milli": 972,
+      "close_milli": 984
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-15",
+      "open_milli": 984,
+      "close_milli": 996
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-16",
+      "open_milli": 996,
+      "close_milli": 1008
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-17",
+      "open_milli": 1008,
+      "close_milli": 1020
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-20",
+      "open_milli": 1020,
+      "close_milli": 1047
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-21",
+      "open_milli": 1047,
+      "close_milli": 1074
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-22",
+      "open_milli": 1074,
+      "close_milli": 1102
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-23",
+      "open_milli": 1102,
+      "close_milli": 1131
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-24",
+      "open_milli": 1131,
+      "close_milli": 1160
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-27",
+      "open_milli": 1160,
+      "close_milli": 1161
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-28",
+      "open_milli": 1161,
+      "close_milli": 1162
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-29",
+      "open_milli": 1162,
+      "close_milli": 1163
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-30",
+      "open_milli": 1163,
+      "close_milli": 1164
+    },
+    {
+      "symbol": "sh.510300",
+      "session": "2025-01-31",
+      "open_milli": 1164,
+      "close_milli": 1165
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-06",
+      "open_milli": 1000,
+      "close_milli": 1010
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-07",
+      "open_milli": 1010,
+      "close_milli": 1020
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-08",
+      "open_milli": 1020,
+      "close_milli": 1030
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-09",
+      "open_milli": 1030,
+      "close_milli": 1040
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-10",
+      "open_milli": 1040,
+      "close_milli": 1050
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-14",
+      "open_milli": 1050,
+      "close_milli": 1044
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-15",
+      "open_milli": 1044,
+      "close_milli": 1038
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-16",
+      "open_milli": 1038,
+      "close_milli": 1032
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-17",
+      "open_milli": 1032,
+      "close_milli": 1026
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-20",
+      "open_milli": 1026,
+      "close_milli": 1035
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-21",
+      "open_milli": 1035,
+      "close_milli": 1044
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-22",
+      "open_milli": 1044,
+      "close_milli": 1053
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-23",
+      "open_milli": 1053,
+      "close_milli": 1062
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-24",
+      "open_milli": 1062,
+      "close_milli": 1072
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-27",
+      "open_milli": 1072,
+      "close_milli": 1096
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-28",
+      "open_milli": 1096,
+      "close_milli": 1120
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-29",
+      "open_milli": 1120,
+      "close_milli": 1145
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-30",
+      "open_milli": 1145,
+      "close_milli": 1170
+    },
+    {
+      "symbol": "sh.510400",
+      "session": "2025-01-31",
+      "open_milli": 1170,
+      "close_milli": 1196
+    }
+  ]
+}
