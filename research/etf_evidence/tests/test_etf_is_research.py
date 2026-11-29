@@ -201,6 +201,50 @@ class FreshnessAndSettlementTests(unittest.TestCase):
         self.assertEqual(result['execution']['price'], 'open proxy (BAR_OPEN_PROXY), disclosed; not a quote')
 
 
+class FractionBoundaryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.folder = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_causal_factor_is_exact_rational_at_non_whole_yuan(self):
+        from fractions import Fraction
+        pool = sorted(admission.APPROVED)
+        sessions = days(3)
+        events = [{'symbol': pool[0], 'ex_date': sessions[1], 'kind': 'cash_dividend',
+                   'cash_per_share': '0.1'}]
+        db = make_database(self.folder / 'frac.db', sessions=sessions, symbols=pool,
+                           events=events)
+        connection = sqlite3.connect(db)
+        try:
+            connection.execute('UPDATE prices SET close=12345, open=12344, high=12346, '
+                               'low=12343 WHERE symbol=? AND date=?', (pool[0], sessions[0]))
+            prior = Fraction(12345, 1000)
+            factor = prior / (prior - Fraction(1, 10))
+            for day in sessions[1:]:
+                connection.execute('DELETE FROM factors WHERE symbol=? AND date=?',
+                                   (pool[0], day))
+                connection.execute('INSERT INTO factors VALUES (?,?,?,?)',
+                                   (pool[0], day, str(factor.numerator),
+                                    str(factor.denominator)))
+            connection.commit()
+        finally:
+            connection.close()
+        admission.admit(db, mode='synthetic')
+        connection = sqlite3.connect(db)
+        try:
+            connection.execute('UPDATE factors SET den=? WHERE symbol=? AND date=?',
+                               (str(factor.denominator + 1), pool[0], sessions[1]))
+            connection.commit()
+        finally:
+            connection.close()
+        with self.assertRaises(admission.AdmissionError) as caught:
+            admission.admit(db, mode='synthetic')
+        self.assertEqual(caught.exception.reason, 'factor_not_causal_cumulative')
+
+
 class PreflightTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

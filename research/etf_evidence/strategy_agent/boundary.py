@@ -30,20 +30,45 @@ def project_diagnostics(report: dict) -> dict:
 
 
 def project_quota(remaining: dict) -> dict:
-    batch = remaining.get('batch') if isinstance(remaining, dict) else None
-    batch = [int(x) for x in batch] if isinstance(batch, list) and len(batch) == 3 \
-        and all(isinstance(x, int) and 0 <= x <= 64 for x in batch) else [0, 0, 0]
-    total = remaining.get('total') if isinstance(remaining, dict) else 0
-    total = int(total) if isinstance(total, int) and 0 <= total <= 64 else 0
-    return {'batch': batch, 'total': total}
+    def whole(value, limit):
+        return int(value) if isinstance(value, int) and 0 <= value <= limit else 0
+    batch = remaining.get('batch') if isinstance(remaining, dict) else 0
+    per_batch = remaining.get('per_batch') if isinstance(remaining, dict) else None
+    per_batch = [whole(x, 64) for x in per_batch] \
+        if isinstance(per_batch, list) and len(per_batch) == 3 else [0, 0, 0]
+    next_batch = remaining.get('next_batch') if isinstance(remaining, dict) else None
+    next_batch = whole(next_batch, 2) if next_batch is not None else None
+    return {'next_batch': next_batch, 'batch': whole(batch, 64),
+            'per_batch': per_batch, 'total': whole(remaining.get('total')
+                                                   if isinstance(remaining, dict) else 0, 64),
+            'closed': bool(remaining.get('closed')) if isinstance(remaining, dict) else True}
+
+
+def project_cards(cards) -> list:
+    out = []
+    if not isinstance(cards, list):
+        return out
+    for card in cards:
+        if not isinstance(card, dict) or not isinstance(card.get('card_id'), str):
+            continue
+        out.append({'card_id': card['card_id'],
+                    'parent_card_id': card.get('parent_card_id'),
+                    'eligible': bool(card.get('eligible')),
+                    **{key: project_diagnostics(card)[key]
+                       for key in ('rank_ic', 'icir', 'monotonicity', 'turnover',
+                                   'coverage', 'dedup', 'reason')}})
+    return out
 
 
 class StrategyBoundary:
     capabilities = ()
 
-    def prompt(self, diagnostics: dict | None, remaining: dict) -> str:
+    def prompt(self, diagnostics: dict | None, remaining: dict, cards=None,
+               contract=None) -> str:
         payload = {'operators': OPERATORS,
                    'screen': project_diagnostics(diagnostics or {}),
+                   'cards': project_cards(cards),
+                   'contract': contract or {},
                    'quota': project_quota(remaining)}
         return 'FACTOR CARD ONLY (JSON)\n' + json.dumps(payload, sort_keys=True)
 

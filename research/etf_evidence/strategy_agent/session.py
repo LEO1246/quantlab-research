@@ -40,6 +40,8 @@ class Session:
     def submit(self, batch, texts):
         if batch not in (0, 1, 2) or len(texts) > (24 if batch == 0 else 20):
             raise SessionError('batch/cap violation')
+        if not all(isinstance(text, str) for text in texts):
+            raise SessionError('cards must be JSON text')
         handle = self.budget.open_batch(batch, len(texts))
         try:
             state = self.budget.state(allow_open=True)
@@ -82,7 +84,8 @@ class Session:
                            'turnover': record['turnover']['mean'],
                            'dedup': record['correlation']['status'],
                            'eligible': eligible, 'reason': record['reason']}
-                status = 'ok' if eligible else 'insufficient'
+                duplicate = bool((record.get('correlation') or {}).get('duplicate'))
+                status = 'duplicate' if duplicate else ('ok' if eligible else 'insufficient')
                 handle.result(number, cid, status, json.dumps(card, sort_keys=True),
                               key, metrics)
                 self.cards[cid] = card

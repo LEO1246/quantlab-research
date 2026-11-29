@@ -20,6 +20,13 @@ BASE_FIELDS = {'version', 'card_id', 'parent_card_id', 'hypothesis', 'dsl',
 VARIANT_FIELDS = BASE_FIELDS | {'target_metric', 'change_reason'}
 FORBIDDEN = re.compile(r'(/|\\|[A-Za-z]:|\btool|\bshell|\bexec|\bimport|\bpath\b)',
                        re.IGNORECASE)
+CARD_CONTRACT = {
+    'required': ['version', 'card_id', 'parent_card_id', 'hypothesis', 'dsl',
+                 'expected_failure_modes'],
+    'variant_extra': ['target_metric', 'change_reason'],
+    'target_metrics': ['rank_ic', 'icir', 'monotonicity', 'turnover'],
+    'parent_rule': 'batch 0: null; later batches: an earlier evaluated card_id',
+}
 CARD_ID = re.compile(r'^[a-z0-9][a-z0-9_-]{1,31}$')
 
 
@@ -72,6 +79,9 @@ def parse(text: str) -> dict:
     if not isinstance(failure_modes, list) or not failure_modes or \
             not all(isinstance(item, str) and item for item in failure_modes):
         raise CardError('expected_failure_modes must be a non-empty string list')
+    for item in failure_modes:
+        if FORBIDDEN.search(item):
+            raise CardError('expected_failure_modes must not contain paths, tools or code')
     try:
         dsl.parse(card.get('dsl', ''))
     except dsl.DSLError as exc:

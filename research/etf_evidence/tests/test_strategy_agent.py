@@ -41,6 +41,10 @@ class CardTests(unittest.TestCase):
             cards.parse(card('v1', variant_metric='rank_ic'))
         with self.assertRaises(cards.CardError):
             cards.parse(card(dsl='import os'))
+        poisoned = json.loads(card())
+        poisoned['expected_failure_modes'] = ['regime change', 'read C:/secret']
+        with self.assertRaises(cards.CardError):
+            cards.parse(json.dumps(poisoned))
 
 
 class BoundaryTests(unittest.TestCase):
@@ -276,18 +280,133 @@ class FinalAuditTests(unittest.TestCase):
         self.assertEqual(self.session.submit(0, [stub_reply])[0]['status'], 'ok')
 
 
+class RealEntryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.folder = Path(self.tmp.name)
+        import datetime
+        from etf_is_research import admission
+        from etf_is_research.fixtures import make_database
+        start, sessions = datetime.date(2024, 1, 1), []
+        cursor = start
+        while len(sessions) < 45:
+            if cursor.weekday() < 5:
+                sessions.append(cursor.isoformat())
+            cursor += datetime.timedelta(days=1)
+        self.db = make_database(self.folder / 'external.sqlite3', sessions=sessions,
+                                symbols=sorted(admission.APPROVED), mode='intraday')
+        self.before = admission.sha(self.db)
+        self.admission = admission
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_entry(self, commands):
+        from strategy_agent import real_entry
+        path = self.folder / 'commands.jsonl'
+        path.write_text('\n'.join(json.dumps(c) for c in commands), encoding='utf-8')
+        return real_entry.main(['--database', str(self.db), '--out',
+                                str(self.folder / 'run'), '--mode', 'synthetic',
+                                '--commands', str(path)])
+
+    def test_externally_supplied_sqlite_round_trip(self):
+        text = card('c1', dsl='close / open')
+        code = self.run_entry([
+            {'op': 'prompt'}, {'op': 'submit', 'batch': 0, 'cards': [text]},
+            {'op': 'screen'}, {'op': 'freeze'}, {'op': 'validate'}, {'op': 'status'}])
+        self.assertEqual(code, 0)
+        self.assertEqual(self.admission.sha(self.db), self.before)
+        self.assertTrue((self.folder / 'run' / 'state' / 'real-is-001' / 'validation_output'
+                         / 'pipeline' / 'summary.json').is_file())
+        code = self.run_entry([{'op': 'validate'}])
+        self.assertEqual(code, 2)
+
+    def test_no_advance_is_persisted_without_backtest(self):
+        text = card('c1', dsl='close')
+        code = self.run_entry([{'op': 'submit', 'batch': 0, 'cards': [text]},
+                               {'op': 'freeze'}, {'op': 'validate'}, {'op': 'status'}])
+        self.assertNotEqual(code, 0)
+        self.assertFalse((self.folder / 'run' / 'state' / 'real-is-001' / 'validation_output'
+                          / 'pipeline' / 'summary.json').exists())
+
+
+class TwoProcessQuotaTests(RealEntryTests.__base__):
+    def setUp(self):
+        RealEntryTests.setUp(self)
+
+    def tearDown(self):
+        RealEntryTests.tearDown(self)
+
+    def parse(self, code, commands):
+        from strategy_agent import real_entry
+        path = self.folder / 'cmds.jsonl'
+        path.write_text('\n'.join(json.dumps(c) for c in commands), encoding='utf-8')
+        import io, contextlib
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = real_entry.main(['--database', str(self.db), '--out',
+                                    str(self.folder / 'run'), '--mode', 'synthetic',
+                                    '--commands', str(path)])
+        return code, [json.loads(line) for line in buffer.getvalue().splitlines() if line]
+
+    def test_two_processes_three_batches_quota_parents_and_closed_prompt(self):
+        code, first = self.parse(None, [
+            {'op': 'prompt'},
+            {'op': 'submit', 'batch': 0, 'cards': [card('c1', dsl='close / open')]},
+            {'op': 'prompt'},
+        ])
+        self.assertEqual(code, 0)
+        self.assertEqual(first[0]['quota']['next_batch'], 0)
+        self.assertEqual(first[0]['quota']['batch'], 24)
+        self.assertEqual(first[0]['quota']['total'], 64)
+        self.assertEqual(first[1]['results'][0]['status'], 'ok')
+        second_quota = first[2]['quota']
+        self.assertEqual(second_quota['next_batch'], 1)
+        self.assertEqual(second_quota['batch'], 20)
+        self.assertEqual(second_quota['total'], 63)
+        prompt = first[2]['prompt']
+        payload = json.loads(prompt.split('\n', 1)[1])
+        self.assertIn('c1', [c['card_id'] for c in payload['cards']])
+        self.assertIn('parent_card_id', payload['cards'][0])
+        self.assertIn('contract', payload)
+        self.assertNotIn('validation', prompt.lower())
+        self.assertNotIn('nav', prompt.lower())
+        self.assertNotIn('pipeline', prompt.lower())
+        code, second = self.parse(None, [
+            {'op': 'submit', 'batch': 1, 'cards': [
+                card('v1', parent='c1', dsl='close / open + 0.5',
+                     variant_metric='rank_ic')]},
+            {'op': 'submit', 'batch': 2, 'cards': [
+                card('v2', parent='v1', dsl='ts_mean(close,5) / close',
+                     variant_metric='monotonicity')]},
+            {'op': 'freeze'},
+            {'op': 'validate'},
+            {'op': 'prompt'},
+        ])
+        self.assertEqual(code, 2)
+        self.assertEqual(second[0]['results'][0]['card_id'], 'v1')
+        self.assertEqual(second[1]['results'][0]['card_id'], 'v2')
+        self.assertTrue(second[2]['finalized']['card_id'])
+        self.assertGreater(second[3]['validation']['metrics']['trades'], 0)
+        self.assertFalse(second[4]['ok'])
+        self.assertIn('closed', second[4]['error'])
+
+
 class BoundaryContractTests(unittest.TestCase):
     def test_prompt_is_stable_json_with_enums_and_no_sentinels(self):
         text = boundary.StrategyBoundary().prompt(
             {'rank_ic': 0.2, 'coverage': 30, 'dedup': 'ok', 'reason': 'ok',
              'prices': [[1, 2]], 'backtest_nav': 999.0, 'tool': 'shell'},
-            {'batch': [10, 5, 5], 'total': 20, 'path': 'C:/secret'})
+            {'next_batch': 1, 'batch': 5, 'per_batch': [10, 5, 5], 'total': 20,
+             'path': 'C:/secret'})
         self.assertNotIn('backtest_nav', text)
         self.assertNotIn('prices', text)
         self.assertNotIn('C:/secret', text)
         self.assertIn('0.2', text)
         payload = json.loads(text.split('\n', 1)[1])
-        self.assertEqual(payload['quota'], {'batch': [10, 5, 5], 'total': 20})
+        self.assertEqual(payload['quota'], {'next_batch': 1, 'batch': 5,
+                                            'per_batch': [10, 5, 5], 'total': 20,
+                                            'closed': False})
         self.assertEqual(payload['screen']['reason'], 'ok')
 
     def test_agent_receives_only_projected_screen_metrics_and_tools_are_rejected(self):

@@ -64,6 +64,36 @@ class Engine:
         self.binding = {'input_sha256': self.receipt['sha256'],
                         'sessions': len(self.sessions), 'contract_sha256': contract_sha}
 
+    @classmethod
+    def from_database(cls, database: Path, mode: str = 'real', root: Path | None = None):
+        """Use an explicitly supplied, already-admitted IS SQLite file."""
+        self = cls.__new__(cls)
+        self.root = Path(root or Path(database).parent)
+        self.db = Path(database)
+        self.snapshot = admission.load_snapshot(self.db, mode=mode)
+        self.receipt = self.snapshot['receipt']
+        self.pool = list(self.receipt['pool'])
+        self.sessions = list(self.snapshot['sessions'])
+        self.screen_days, self.validation_days = closed_loop.split_sessions(self.sessions)
+        self.screen_panel = closed_loop.panel_from_snapshot(
+            self.snapshot, self.screen_days, self.pool)
+        self.library = closed_loop.build_library(self.screen_panel, self.screen_days)
+        import hashlib
+        if len(self.screen_days) < 20 or len(self.validation_days) < 5:
+            raise admission.AdmissionError('segments_too_short',
+                                           f'{len(self.screen_days)}/{len(self.validation_days)}')
+        contract = {'pool': self.pool,
+                    'segments': [self.screen_days[0], self.screen_days[-1],
+                                 self.validation_days[0], self.validation_days[-1]],
+                    'reference': list(closed_loop.REFERENCE_EXPRESSIONS),
+                    'initial_cash': '100000', 'portfolio_budget': '10000',
+                    'per_symbol_budget': '5000', 'fee_rate': '0.0003',
+                    'slippage_bps': 0}
+        contract_sha = hashlib.sha256(json.dumps(contract, sort_keys=True).encode()).hexdigest()
+        self.binding = {'input_sha256': self.receipt['sha256'],
+                        'sessions': len(self.sessions), 'contract_sha256': contract_sha}
+        return self
+
     def _factor_matrix(self, expression):
         return dsl.Evaluator(self.screen_panel).matrix(dsl.parse(expression))
 
@@ -72,8 +102,8 @@ class Engine:
         library = dict(self.library)
         for prior in prior_cards:
             card_id, expression = prior['card_id'], prior['dsl']
-            library[f'prior-{card_id}'] = {day: self._factor_matrix(expression)[day]
-                                           for day in self.screen_days}
+            matrix = self._factor_matrix(expression)
+            library[f'prior-{card_id}'] = {day: matrix[day] for day in self.screen_days}
         record = diagnostics.evaluate({'id': card['card_id'], 'expression': card['dsl']},
                                       self.screen_panel, library)
         return record

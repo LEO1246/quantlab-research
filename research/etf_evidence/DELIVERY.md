@@ -601,3 +601,27 @@ D:/QuantLab/work/active/gbbq-venv/Scripts/python.exe -B -m etf_is_research.close
   不再使用初始化缓存。旧实例执行一次且 trades>0，其他实例/进程在 reservation 后一律拒绝。
 - **文本桩实测接线**：prompt → 桩回复 → `boundary.submit` → `Session.submit` 全链路，证明 Agent 只拿前段投影指标。
 - 测试：本 worktree 合成 **89 项通过**（5.1 29 + 策略 18 + 5.0 42）。
+
+## v32 Phase 5.2 REAL-IS 准备（合成）
+
+- **P1 修复**：`cards.parse` 对 `expected_failure_modes` 每一项执行 `FORBIDDEN` 过滤；相关性判重在 Session 中以 `duplicate`
+  状态写入账本并照常扣预算（不再落成 insufficient）；独立 `Fraction(close,1000)` 边界测试覆盖非整元价格 + 相邻错误有理数拒绝。
+- **实际 IS 入口**：`strategy_agent/real_entry.py --database <IS.sqlite3> --out <新目录> --mode real|synthetic --commands <jsonl>`。
+  复用同一 `admission.load_snapshot`、真实准入 SHA/池/分段/合同 binding、预算账本状态机与一次性 validation；
+  commands 支持 prompt/submit/screen/freeze/validate/status，逐行 JSON 回执；输出固定派生自实验目录，源库只读。
+- **合成 20 键 E2E**：显式传入外部合成 SQLite → admission(synthetic) → prompt → submit → screen → freeze → validate；
+  实测 trades=6、源库哈希前后一致；无晋级时持久 no_advance 且不写回测摘要；二次 validate 回执失败、进程退出 2。
+- **测试**：本 worktree 合成 **92 项通过**（5.1 30 + 策略 21 + 5.0 42）；Phase 1–4.1 零差异。
+- **边界/限制**：不读真实 IS/OOS/财报、不调用模型/网络、无工具；真实模式仅由主控在主控侧使用；策略侧仍为纯文本卡片 JSON。
+
+## v33 Phase 5.2 REAL-IS 前置窄修
+
+- **额度真实**：Budget.quota() 在锁内从账本状态推导 next_batch、该批可用额、各批剩余与总剩余；已完成批为 0，finalized/reserved 后 closed=true。
+- **策略 prompt**：包含可引用的早批 card_id、每卡安全诊断（RankIC/ICIR/单调/换手/覆盖/去重/原因枚举）、固定因子卡字段与父卡契约；
+  不含验证、净值、管道或路径字段；实验结束后不再生成 prompt。
+- **性能**：prior 卡矩阵每张只计算一次（不再按日重算）；语义不变。
+- **真实 binding**：from_database 合同散列补齐初始资金/组合与单标预算/佣金/滑点/参考表达式，并沿用真实最短分段（前≥20、后≥5）。
+- **入口**：real_entry 增 `--experiment-id`（主控选定 UUID 目录），输出固定派生；源库只读。
+- **端到端**：两个独立入口进程、三批（初提+两次变异）——断言首批实际扣减（24→23、总 64→63）、next_batch/父卡正确、
+  末批冻结后可 validate 且 trades>0、finalized 后 prompt 返回 closed 错误、prompt 无验证字段。
+- 测试：本 worktree 合成 **93 项通过**（5.1 30 + 策略 21 + 5.0 42）。

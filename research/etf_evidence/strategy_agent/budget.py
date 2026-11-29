@@ -223,6 +223,25 @@ class Budget:
         self._open = None
         self._unlock()
 
+    def quota(self):
+        """Locked projection of next batch index, its available slots and the total."""
+        self._lock()
+        try:
+            state = self.state()
+            closed = (state['finalized'] is not None or state['reserved']
+                      or state['terminal'])
+            counts = state['counts']
+            available = [max(0, CAPS[i] - counts[i]) for i in range(3)]
+            return {'next_batch': None if closed or state['last_end'] + 1 > 2
+                    else state['last_end'] + 1,
+                    'batch': available[state['last_end'] + 1]
+                    if 0 <= state['last_end'] + 1 <= 2 else 0,
+                    'per_batch': available,
+                    'total': max(0, TOTAL - sum(counts)),
+                    'closed': closed}
+        finally:
+            self._unlock()
+
     # ---- freeze / validation ---------------------------------------------
     def finalize(self):
         """Derive the frozen card from persisted eligibility; no caller choice."""
