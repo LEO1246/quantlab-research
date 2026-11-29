@@ -194,8 +194,11 @@ def run_stages(config: dict, out: Path, timings: dict):
         shutil.copyfile(signal_path, signal_copy)
         hashes['signal'] = sha(signal_copy)
         from factor_dsl import signal as signal_mod
-        signal = signal_mod.load(signal_copy)
-        signal_mod.validate(signal, sessions=in_window, symbols=pool)
+        try:
+            signal = signal_mod.load(signal_copy)
+            signal_mod.validate(signal, sessions=in_window, symbols=pool)
+        except ValueError as exc:
+            raise PipelineError('signal', f'invalid factor signal: {exc}')
     return {'panel': panel, 'actions': actions, 'factors': factors, 'pool': pool,
             'sessions': in_window, 'hashes': hashes, 'gbbq_sha256': gbbq_sha,
             'signal': signal}

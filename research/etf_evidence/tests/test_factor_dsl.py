@@ -246,6 +246,72 @@ class BlockReviewCounterexamples(unittest.TestCase):
         self.assertEqual(payload['values'][SESSIONS[0]][SYMBOLS[0]],
                          float(panel[SYMBOLS[0]][0]['close']))
 
+    def test_budget_limit_is_enforced_without_truncation(self):
+        self.assertEqual(len(candidates.generate(64)), 64)
+        for bad in (65, -1, True, 1.5, '64'):
+            with self.assertRaises(ValueError):
+                candidates.generate(bad)
+        panel = self._panel()
+        with self.assertRaises(ValueError):
+            diagnostics.run(panel, limit=65)
+        report = diagnostics.run(panel, limit=64)
+        self.assertEqual(report['candidate_set']['attempted'], 64)
+        self.assertEqual(len(report['candidates']), 64)
+
+    def test_non_finite_labels_are_dropped(self):
+        panel = self._panel()
+        panel[SYMBOLS[0]][5]['close'] = float('inf')
+        panel[SYMBOLS[1]][5]['open'] = float('nan')
+        rows = diagnostics.labels(panel)
+        self.assertNotIn((SYMBOLS[0], SESSIONS[4]), rows)
+        self.assertNotIn((SYMBOLS[1], SESSIONS[4]), rows)
+        self.assertIn((SYMBOLS[2], SESSIONS[4]), rows)
+        record = diagnostics.evaluate({'id': 'c00', 'expression': 'rank(close)'}, panel)
+        self.assertIsNotNone(record['signal_fingerprint'])
+        # two non-finite labels leave only three usable names on that day
+        self.assertEqual(record['ic']['days'], 4)
+        self.assertEqual(record['status'], 'insufficient_coverage')
+        self.assertIsNone(record['ic']['mean'])
+
+    def test_huge_json_integers_are_treated_as_missing_not_crashes(self):
+        panel = self._panel()
+        panel[SYMBOLS[0]][5]['close'] = 10 ** 400
+        panel[SYMBOLS[1]][1]['open'] = 10 ** 400
+        rows = diagnostics.labels(panel)
+        self.assertNotIn((SYMBOLS[0], SESSIONS[4]), rows)
+        self.assertNotIn((SYMBOLS[1], SESSIONS[0]), rows)
+        self.assertIsNone(dsl.Evaluator(panel).matrix(dsl.parse('close'))[SESSIONS[5]][SYMBOLS[0]])
+        report = diagnostics.run(panel)
+        self.assertEqual(len(report['candidates']), 64)
+        record = report['candidates'][0]
+        self.assertEqual(record['ic']['days'], 3)
+        self.assertEqual(record['status'], 'insufficient_coverage')
+
+    def test_signal_structure_errors_are_value_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 's.json'
+            good = signal.build('c00', SESSIONS, SYMBOLS,
+                                {s: {sym: 1.0 for sym in SYMBOLS} for s in SESSIONS},
+                                'a' * 64)
+            path.write_text('null', encoding='utf-8')
+            with self.assertRaises(ValueError):
+                signal.load(path)
+            broken = json.loads(json.dumps(good))
+            broken['values'][SESSIONS[0]] = 1
+            path.write_text(json.dumps(broken), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                signal.load(path)
+            broken = json.loads(json.dumps(good))
+            broken['sessions'][0] = [['sh.1']]
+            path.write_text(json.dumps(broken), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                signal.load(path)
+            broken = json.loads(json.dumps(good))
+            broken['values'][SESSIONS[0]][SYMBOLS[0]] = 10 ** 400
+            path.write_text(json.dumps(broken), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                signal.load(path)
+
     def test_duplicate_json_keys_and_missing_fields_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
@@ -388,6 +454,69 @@ class PipelineAdapterTests(unittest.TestCase):
                           if v is not None][:2]
                 self.assertIn(trade['symbol'], ranked)
             self.assertIn('signal', summary['inputs'])
+
+    def test_bad_signal_format_fails_the_signal_stage(self):
+        import pipeline.run as pipe
+        from test_pipeline import make_config
+        pool = ['sh.600000', 'sh.600001', 'sz.000001']
+        dates = SESSIONS
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            panel_path, factors_path, actions_path = _pipeline_fixture(folder, dates, pool)
+            bad = folder / 'bad.json'
+            bad.write_text('{"schema": "phase5.0-factor-signal/v1", "schema": "x"}', encoding='utf-8')
+            config = make_config(folder, panel_path, factors_path, actions_path, pool=pool,
+                                 window={'first': dates[0], 'last': dates[-1]},
+                                 strategy={'type': 'external_signal',
+                                           'signal_path': str(bad)})
+            out = folder / 'out'
+            with self.assertRaises(pipe.PipelineError) as caught:
+                pipe.run_pipeline(config, out)
+            self.assertEqual(caught.exception.stage, 'signal')
+            self.assertFalse((out / 'summary.json').exists())
+            failure = json.loads((out / 'failure.json').read_text(encoding='utf-8'))
+            self.assertEqual(failure['stage'], 'signal')
+            code = pipe.main(['--config', str(config), '--out', str(folder / 'out2')])
+            self.assertEqual(code, 2)
+            self.assertFalse((folder / 'out2' / 'summary.json').exists())
+
+    def test_cli_reports_signal_stage_for_structural_and_numeric_breaks(self):
+        import pipeline.run as pipe
+        from test_pipeline import make_config
+        pool = ['sh.600000', 'sh.600001', 'sz.000001']
+        dates = SESSIONS
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            panel_path, factors_path, actions_path = _pipeline_fixture(folder, dates, pool)
+            cases = {'root-null': 'null',
+                     'scalar-row': json.dumps({'schema': 'phase5.0-factor-signal/v1',
+                                               'version': 'phase5.0/v1',
+                                               'candidate_id': 'c00',
+                                               'availability': 'after_close',
+                                               'sessions': dates, 'symbols': pool,
+                                               'values': {dates[0]: 1},
+                                               'input_fingerprint': 'a' * 64,
+                                               'signal_fingerprint': 'b' * 64}),
+                     'huge-score': None}
+            for name, text in cases.items():
+                if text is None:
+                    payload = signal.build('c00', dates, pool,
+                                           {d: {s: 1.0 for s in pool} for d in dates},
+                                           'a' * 64)
+                    payload['values'][dates[0]][pool[0]] = 10 ** 400
+                    text = json.dumps(payload)
+                path = folder / f'{name}.json'
+                path.write_text(text, encoding='utf-8')
+                config = make_config(folder, panel_path, factors_path, actions_path, pool=pool,
+                                     window={'first': dates[0], 'last': dates[-1]},
+                                     strategy={'type': 'external_signal',
+                                               'signal_path': str(path)})
+                out = folder / f'out-{name}'
+                code = pipe.main(['--config', str(config), '--out', str(out)])
+                self.assertEqual(code, 2, name)
+                self.assertFalse((out / 'summary.json').exists(), name)
+                failure = json.loads((out / 'failure.json').read_text(encoding='utf-8'))
+                self.assertEqual(failure['stage'], 'signal', name)
 
     def test_pipeline_freezes_execution_time_ranking_and_past_trades(self):
         import pipeline.run as pipe

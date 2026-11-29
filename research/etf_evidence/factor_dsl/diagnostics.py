@@ -45,8 +45,19 @@ def labels(panel):
     for symbol, bars in panel.items():
         for i in range(len(bars) - 1):
             nxt = bars[i + 1]
-            if nxt.get('open') not in (None, 0) and nxt.get('close') is not None:
-                out[(symbol, bars[i]['session'])] = nxt['close'] / nxt['open'] - 1
+            open_, close = nxt.get('open'), nxt.get('close')
+            try:
+                open_value, close_value = float(open_), float(close)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if not (math.isfinite(open_value) and math.isfinite(close_value)) or open_value == 0:
+                continue
+            try:
+                ret = close_value / open_value - 1
+            except (OverflowError, ZeroDivisionError):
+                continue
+            if math.isfinite(ret):
+                out[(symbol, bars[i]['session'])] = ret
     return out
 
 

@@ -35,7 +35,11 @@ BASE = [
 
 
 def generate(limit: int = LIMIT) -> list[str]:
-    """Exactly ``limit`` strings in a frozen order (invalid/duplicates still count)."""
+    """Exactly ``limit`` strings in a frozen order; invalid limits are refused."""
+    if isinstance(limit, bool) or not isinstance(limit, int):
+        raise ValueError(f'candidate limit must be an integer, got {type(limit).__name__}')
+    if limit < 0 or limit > LIMIT:
+        raise ValueError(f'candidate limit must be within 0..{LIMIT}, got {limit}')
     rng = random.Random(SEED)
     pool = list(BASE)
     filler = []

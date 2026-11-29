@@ -406,3 +406,25 @@ oracle 覆盖：RankIC `1,1,1,1,-1` → 0.6 / ICIR `0.6/sqrt(0.8)`；反号库�
 `-m factor_dsl.run_demo` exit 0；`-m unittest tests.test_factor_dsl tests.test_pipeline` exit 0。
 
 产物：`factor_dsl/out/factor_diagnostics.json`（sha256 dc9fc52e…）、`factor_signal.json`（sha256 8eaabb13…）。
+
+## v18 Phase 5.0 PASS 后窄修（HEAD 26733b6）
+
+- **硬上限单一入口**：`candidates.generate` 拒绝 >64、负数、bool、非整数（`ValueError`），不截断；`diagnostics.run` 直接调用它，同受约束。65 次尝试不再可执行。
+- **标签有限性**：`diagnostics.labels` 对 open/close 及计算后收益做有限性过滤（NaN/Inf/极端溢出均丢弃），缺失不进入指标、不伪造。
+- **信号错误归类**：`pipeline.run` 中 external_signal 的加载/校验错误包装为 `PipelineError('signal', ...)`；失败写 `failure.json` 且 `stage=signal`，无 `summary.json`，CLI 退出 2。
+- **测试**：39 项（DSL/诊断/信号 27 + 管道 12）。新增：64/65/-1/True/1.5/'64' 预算、诊断 65 拒绝、非有限标签丢弃、坏信号 stage=signal 与 exit 2。
+- **差异确认**：常规 64 候选、c00 信号与产物哈希不变（`dc9fc52e…` / `8eaabb13…`）；`git -c core.whitespace=cr-at-eol diff --check` 退出 0。
+- **复跑**：`-m factor_dsl.run_demo` exit 0；`-m unittest tests.test_factor_dsl tests.test_pipeline` exit 0。
+
+## v19 Phase 5.0 冻结前窄补（大整数与坏信号结构）
+
+- **标签/DSL 大整数**：`float(value)` 全部移入异常保护；合法 JSON 整数 `10**400` 在 `diagnostics.labels`、`dsl._finite`
+  中一律判缺失（不抛 `OverflowError`），IC 天数随之下降且状态为 `insufficient_coverage`。
+- **信号结构先验**：`signal.load`/`validate` 在访问前检查根为对象、sessions/symbols 元素为字符串、values 为对象、
+  每行必须为对象且键集合一致；分值经 `_finite_number`（bool/非数值/`OverflowError`/非有限均拒），统一抛 `ValueError`，
+  再由 pipeline 现有包装转为 `PipelineError('signal', ...)`。
+- **反例**：根 `null`、日行标量 `1`、轴元素为列表、分值 `10**400` → CLI 退出 2、`failure.json` `stage=signal`、无 `summary.json`；
+  另测标签与 `diagnostics.run` 遇大整数不中断。
+- **产物不变**：`factor_diagnostics.json` sha256 `dc9fc52e…`、`factor_signal.json` `8eaabb13…`。
+- **复跑**：`-m factor_dsl.run_demo` exit 0；`-m unittest tests.test_factor_dsl tests.test_pipeline` exit 0（42 项：30 + 12）；
+  `git -c core.whitespace=cr-at-eol diff --check` exit 0。

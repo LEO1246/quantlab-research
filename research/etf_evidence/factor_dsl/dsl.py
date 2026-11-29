@@ -196,7 +196,13 @@ def parse(text: str) -> Node:
 
 
 def _finite(value):
-    return value if value is not None and math.isfinite(value) else None
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
 
 
 def _mean(values):
