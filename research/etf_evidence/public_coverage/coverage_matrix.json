@@ -1,0 +1,329 @@
+{
+  "schema": "etf-evidence/public-coverage/v1",
+  "window": {
+    "first": "2023-01-01",
+    "last": "2026-11-23",
+    "timezone": "Asia/Shanghai",
+    "precision": "date-only"
+  },
+  "pool_source": "tasks/ETF_EVIDENCE_UPGRADE_POOL_DRAFT.md（13 只非宽基）",
+  "source_policy": "仅公开交易所/基金公司公告、定期报告与二级索引；未登录、未采购、未读本地行情",
+  "funds": [
+    {
+      "code": "sh.510880",
+      "name": "红利ETF（华泰柏瑞）",
+      "layer": "dividend",
+      "actions": [
+        {
+          "type": "cash_dividend",
+          "announce_date": "2023-01-09",
+          "record_date": "2023-01-13",
+          "ex_date": "2023-01-16",
+          "pay_date": "2023-01-19",
+          "amount_per_10_units": "1.3800",
+          "currency": "CNY",
+          "source_type": "secondary_index",
+          "source_url": "https://fundf10.eastmoney.com/fhsp_510880.html",
+          "time_precision": "date-only",
+          "version": 1,
+          "version_available": "2023-01-09"
+        },
+        {
+          "type": "cash_dividend",
+          "announce_date": "2024-01-16",
+          "record_date": "2024-01-22",
+          "ex_date": "2024-01-23",
+          "pay_date": "2024-01-26",
+          "amount_per_10_units": "1.3100",
+          "currency": "CNY",
+          "source_type": "secondary_index",
+          "source_url": "https://fundf10.eastmoney.com/fhsp_510880.html",
+          "time_precision": "date-only",
+          "version": 1,
+          "version_available": "2024-01-16"
+        },
+        {
+          "type": "cash_dividend",
+          "announce_date": "2025-01-16",
+          "record_date": "2025-01-20",
+          "ex_date": "2025-01-21",
+          "pay_date": "2025-01-24",
+          "amount_per_10_units": "1.4200",
+          "currency": "CNY",
+          "source_type": "secondary_index",
+          "source_url": "http://fund.stockstar.com/funds/f10/fundfh_510880.html",
+          "time_precision": "date-only",
+          "version": 1,
+          "version_available": "2025-01-16"
+        }
+      ],
+      "coverage": {
+        "cash_dividend": "covered_2023_2025",
+        "split": "unknown"
+      },
+      "gaps": [
+        "2026 年是否分红未核",
+        "份额拆分/折算未核"
+      ]
+    },
+    {
+      "code": "sh.515180",
+      "name": "中证红利ETF（易方达）",
+      "layer": "dividend",
+      "actions": [
+        {
+          "type": "cash_dividend",
+          "announce_date": "2023-10-18",
+          "record_date": "2023-10-23",
+          "ex_date": "2023-10-24",
+          "pay_date": "2023-10-27",
+          "amount_per_10_units": "0.6200",
+          "currency": "CNY",
+          "source_type": "secondary_index",
+          "source_url": "https://fund.eastmoney.com/gonggao/515180,AN202310181601870374.html",
+          "time_precision": "date-only",
+          "version": 1,
+          "version_available": "2023-10-18"
+        }
+      ],
+      "coverage": {
+        "cash_dividend": "partial_2023",
+        "split": "unknown"
+      },
+      "gaps": [
+        "2024–2026 分红未核",
+        "拆分/折算未核"
+      ]
+    },
+    {
+      "code": "sh.512890",
+      "name": "红利低波ETF（华泰柏瑞）",
+      "layer": "dividend",
+      "actions": [],
+      "coverage": {
+        "cash_dividend": "secondary_none_in_window",
+        "split": "secondary_none_in_window"
+      },
+      "gaps": [
+        "仅有二级索引：窗口内无分红、无拆分（最近拆分 2021-10-22）",
+        "需基金公司/交易所原始公告交叉核"
+      ]
+    },
+    {
+      "code": "sh.512880",
+      "name": "券商ETF（国泰）",
+      "layer": "industry",
+      "actions": [],
+      "coverage": {
+        "cash_dividend": "official_no_distribution_2023_2025",
+        "split": "unknown"
+      },
+      "gaps": [
+        "2026 年与拆分/折算未核"
+      ],
+      "statements": [
+        {
+          "type": "annual_report_no_distribution",
+          "scope_years": "2023-2025",
+          "report_date": "2026-03-30",
+          "source_type": "official_report",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1450619",
+          "note": "年度报告『过去三年未进行利润分配』只覆盖对应年度现金分配，不证明无拆分"
+        }
+      ]
+    },
+    {
+      "code": "sh.512800",
+      "name": "银行ETF（华宝）",
+      "layer": "industry",
+      "actions": [
+        {
+          "type": "split",
+          "announce_date": null,
+          "record_date": null,
+          "ex_date": "2025-07-04",
+          "pay_date": null,
+          "split_ratio": "1:2.0000",
+          "source_type": "secondary_index",
+          "source_url": "https://fundf10.eastmoney.com/fhsp_512800.html",
+          "time_precision": "date-only",
+          "version": 1,
+          "version_available": null
+        }
+      ],
+      "coverage": {
+        "cash_dividend": "secondary_none_in_window",
+        "split": "secondary_hit_2025_07_04"
+      },
+      "gaps": [
+        "拆分仅有二级索引，公告日与官方原件未核",
+        "分红仅二级索引"
+      ]
+    },
+    {
+      "code": "sh.512010",
+      "name": "医药ETF（易方达）",
+      "layer": "industry",
+      "actions": [],
+      "coverage": {
+        "cash_dividend": "partial_2023_official_none",
+        "split": "unknown"
+      },
+      "gaps": [
+        "年度/中期报告仅覆盖 2023 报告期未分配",
+        "其余年份与拆分未核"
+      ],
+      "statements": [
+        {
+          "type": "period_report_no_distribution",
+          "scope_years": "2023",
+          "report_date": "2023-08-30",
+          "source_type": "official_report",
+          "source_url": "http://static.cninfo.com.cn/finalpage/2024-03-29/1219454377.PDF",
+          "note": "仅证明对应报告期未实施利润分配"
+        }
+      ]
+    },
+    {
+      "code": "sh.512480",
+      "name": "半导体ETF（国联安）",
+      "layer": "industry",
+      "actions": [
+        {
+          "type": "split",
+          "announce_date": "2026-06-29",
+          "record_date": "2026-07-02",
+          "ex_date": "2026-07-03",
+          "pay_date": null,
+          "split_ratio": "1:2",
+          "share_rule": "exact",
+          "source_type": "official_announcement",
+          "source_url": "http://m.epaper.zqrb.cn/html/2026-06/29/content_1254337.htm?div=-1",
+          "time_precision": "date-only",
+          "version": 1,
+          "version_available": "2026-06-29"
+        }
+      ],
+      "coverage": {
+        "cash_dividend": "unknown",
+        "split": "official_hit_2026_07_03"
+      },
+      "gaps": [
+        "现金分红未核（年报有分配表，未取到数值）"
+      ]
+    },
+    {
+      "code": "sh.515030",
+      "name": "新能源车ETF（华夏）",
+      "layer": "industry",
+      "actions": [],
+      "coverage": {
+        "cash_dividend": "official_no_distribution_2023_2025",
+        "split": "unknown"
+      },
+      "gaps": [
+        "2026 年与拆分/折算未核"
+      ],
+      "statements": [
+        {
+          "type": "annual_report_no_distribution",
+          "scope_years": "2023-2025",
+          "report_date": "2026-03-31",
+          "source_type": "official_report",
+          "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1454326",
+          "note": "年度报告『过去三年无利润分配事项』只覆盖对应年度现金分配"
+        }
+      ]
+    },
+    {
+      "code": "sh.516160",
+      "name": "新能源ETF（南方）",
+      "layer": "industry",
+      "actions": [
+        {
+          "type": "split",
+          "announce_date": "2024-09-10",
+          "record_date": "2024-09-13",
+          "ex_date": "2024-09-18",
+          "pay_date": null,
+          "split_ratio": "30912005:100000000",
+          "share_rule": "ceil",
+          "source_type": "official_announcement",
+          "source_url": "https://m.howbuy.com/fund/info/dtl/5161604061499.htm",
+          "time_precision": "date-only",
+          "version": 1,
+          "version_available": "2024-09-10"
+        }
+      ],
+      "coverage": {
+        "cash_dividend": "official_no_distribution_2023_2025",
+        "split": "official_hit_2024_09_18"
+      },
+      "gaps": [
+        "现金分红未核"
+      ],
+      "statements": [
+        {
+          "type": "annual_report_no_distribution",
+          "scope_years": "2023-2025",
+          "report_date": "2026-03-31",
+          "source_type": "official_report",
+          "source_url": "https://www.nffund.com/main/files/2026/03/30/798987405919.pdf",
+          "note": "年度报告『过去三年未进行利润分配』只覆盖对应年度现金分配"
+        }
+      ]
+    },
+    {
+      "code": "sh.512660",
+      "name": "军工ETF（国泰）",
+      "layer": "industry",
+      "actions": [],
+      "coverage": {
+        "cash_dividend": "unknown",
+        "split": "unknown"
+      },
+      "gaps": [
+        "年度报告存在利润分配表，本次未取到具体数值；标未知"
+      ]
+    },
+    {
+      "code": "sh.512690",
+      "name": "酒ETF（鹏华）",
+      "layer": "industry",
+      "actions": [],
+      "coverage": {
+        "cash_dividend": "secondary_none_in_window",
+        "split": "secondary_none_in_window"
+      },
+      "gaps": [
+        "窗口内无分红、无拆分（最近一次 2021 年）；仅有二级索引"
+      ]
+    },
+    {
+      "code": "sh.515790",
+      "name": "光伏ETF（华泰柏瑞）",
+      "layer": "industry",
+      "actions": [],
+      "coverage": {
+        "cash_dividend": "secondary_none_since_inception",
+        "split": "unknown"
+      },
+      "gaps": [
+        "『成立以来分红 0 次』为二级索引；拆分未核"
+      ]
+    },
+    {
+      "code": "sh.512170",
+      "name": "医疗ETF（华宝）",
+      "layer": "industry",
+      "actions": [],
+      "coverage": {
+        "cash_dividend": "secondary_none_since_inception",
+        "split": "unknown"
+      },
+      "gaps": [
+        "二级索引显示累计分红 0 次；拆分未核"
+      ]
+    }
+  ]
+}

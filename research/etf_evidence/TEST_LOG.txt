@@ -1,0 +1,43 @@
+== no-pending split probe
+{"days": 5, "status": "ok"}
+No pending order: split A without a trade or change to B
+
+== split inventory probes
+Ran 2 tests in 0.000s
+
+OK
+
+== Phase 1
+Ran 84 tests in 1.865s
+
+OK
+
+== Phase 2
+Ran 25 tests in 1.112s
+
+OK
+
+== Phase 1 controller probes
+Ran 18 tests in 0.070s
+
+OK
+
+== Phase 3
+Ran 70 tests in 1.404s
+
+OK (skipped=1)
+
+== etf_evidence
+Ran 43 tests in 0.180s
+
+OK
+
+== controller 7
+Ran 7 tests in 0.032s
+
+OK
+
+== controller v4 (2)
+Ran 2 tests in 0.161s
+
+OK

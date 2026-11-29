@@ -1,0 +1,193 @@
+{
+  "calendar": [
+    "2025-01-06",
+    "2025-01-07",
+    "2025-01-08",
+    "2025-01-09",
+    "2025-01-10"
+  ],
+  "symbols": [
+    "SYN.A",
+    "SYN.B"
+  ],
+  "initial_cash": "10000",
+  "portfolio_budget": "1000",
+  "fee_rate": "0.0003",
+  "decision": {
+    "time_of_day": "15:00:00",
+    "utc_offset": "+08:00"
+  },
+  "opens": {
+    "SYN.A": {
+      "2025-01-06": "10.00",
+      "2025-01-07": "10.00",
+      "2025-01-08": "9.00",
+      "2025-01-09": "9.50",
+      "2025-01-10": "4.75"
+    },
+    "SYN.B": {
+      "2025-01-06": "10.00",
+      "2025-01-07": "10.00",
+      "2025-01-08": "10.00",
+      "2025-01-09": "10.00",
+      "2025-01-10": "10.00"
+    }
+  },
+  "closes": {
+    "SYN.A": {
+      "2025-01-06": "10.00",
+      "2025-01-07": "10.00",
+      "2025-01-08": "9.00",
+      "2025-01-09": "9.50",
+      "2025-01-10": "4.75"
+    },
+    "SYN.B": {
+      "2025-01-06": "10.00",
+      "2025-01-07": "10.00",
+      "2025-01-08": "10.00",
+      "2025-01-09": "10.00",
+      "2025-01-10": "10.00"
+    }
+  },
+  "actions": [
+    {
+      "event_id": "div-1",
+      "symbol": "SYN.A",
+      "kind": "cash_dividend",
+      "announced_at": "2025-01-02T09:00:00+08:00",
+      "available_at": "2025-01-02T09:30:00+08:00",
+      "effective_at": "2025-01-09",
+      "record_date": "2025-01-08",
+      "pay_date": "2025-01-10",
+      "cash_per_share": "1.00",
+      "currency": "CNY",
+      "rounding": "exact",
+      "adjust_factor": "0.90",
+      "source": "synthetic",
+      "evidence_id": "ev-div-1"
+    },
+    {
+      "event_id": "split-1",
+      "symbol": "SYN.A",
+      "kind": "split",
+      "announced_at": "2025-01-09T09:00:00+08:00",
+      "available_at": "2025-01-09T09:30:00+08:00",
+      "effective_at": "2025-01-10",
+      "record_date": null,
+      "pay_date": null,
+      "ratio_num": 2,
+      "ratio_den": 1,
+      "rounding": "floor",
+      "source": "synthetic",
+      "evidence_id": "ev-split-1"
+    }
+  ],
+  "status": {
+    "2025-01-07": {
+      "SYN.B": {
+        "halt": {
+          "source": "notice",
+          "as_of": "2025-01-07T08:00:00+08:00",
+          "evidence_id": "halt-b"
+        },
+        "quote": {
+          "bid": "10.00",
+          "ask": "10.00",
+          "source": "synthetic",
+          "as_of": "2025-01-07T09:30:00+08:00",
+          "evidence_id": "q-SYN.B-2025-01-07"
+        }
+      },
+      "SYN.A": {
+        "quote": {
+          "bid": "10.00",
+          "ask": "10.00",
+          "source": "synthetic",
+          "as_of": "2025-01-07T09:30:00+08:00",
+          "evidence_id": "q-SYN.A-2025-01-07"
+        }
+      }
+    },
+    "2025-01-06": {
+      "SYN.A": {
+        "quote": {
+          "bid": "10.00",
+          "ask": "10.00",
+          "source": "synthetic",
+          "as_of": "2025-01-06T09:30:00+08:00",
+          "evidence_id": "q-SYN.A-2025-01-06"
+        }
+      },
+      "SYN.B": {
+        "quote": {
+          "bid": "10.00",
+          "ask": "10.00",
+          "source": "synthetic",
+          "as_of": "2025-01-06T09:30:00+08:00",
+          "evidence_id": "q-SYN.B-2025-01-06"
+        }
+      }
+    },
+    "2025-01-08": {
+      "SYN.A": {
+        "quote": {
+          "bid": "9.00",
+          "ask": "9.00",
+          "source": "synthetic",
+          "as_of": "2025-01-08T09:30:00+08:00",
+          "evidence_id": "q-SYN.A-2025-01-08"
+        }
+      },
+      "SYN.B": {
+        "quote": {
+          "bid": "10.00",
+          "ask": "10.00",
+          "source": "synthetic",
+          "as_of": "2025-01-08T09:30:00+08:00",
+          "evidence_id": "q-SYN.B-2025-01-08"
+        }
+      }
+    },
+    "2025-01-09": {
+      "SYN.A": {
+        "quote": {
+          "bid": "9.50",
+          "ask": "9.50",
+          "source": "synthetic",
+          "as_of": "2025-01-09T09:30:00+08:00",
+          "evidence_id": "q-SYN.A-2025-01-09"
+        }
+      },
+      "SYN.B": {
+        "quote": {
+          "bid": "10.00",
+          "ask": "10.00",
+          "source": "synthetic",
+          "as_of": "2025-01-09T09:30:00+08:00",
+          "evidence_id": "q-SYN.B-2025-01-09"
+        }
+      }
+    },
+    "2025-01-10": {
+      "SYN.A": {
+        "quote": {
+          "bid": "4.75",
+          "ask": "4.75",
+          "source": "synthetic",
+          "as_of": "2025-01-10T09:30:00+08:00",
+          "evidence_id": "q-SYN.A-2025-01-10"
+        }
+      },
+      "SYN.B": {
+        "quote": {
+          "bid": "10.00",
+          "ask": "10.00",
+          "source": "synthetic",
+          "as_of": "2025-01-10T09:30:00+08:00",
+          "evidence_id": "q-SYN.B-2025-01-10"
+        }
+      }
+    }
+  },
+  "per_symbol_budget": "1100"
+}

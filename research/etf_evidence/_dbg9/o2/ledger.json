@@ -1,0 +1,75 @@
+{
+  "schema": "etf-evidence/end-to-end/v1",
+  "fixture": "f.json",
+  "days": [
+    {
+      "session": "2025-01-06",
+      "applied": [],
+      "orders": {
+        "trades": [],
+        "rejected": []
+      },
+      "positions": {},
+      "cash": "10000",
+      "receivable": "0.00",
+      "market_value": "0.00",
+      "nav": "10000.00"
+    },
+    {
+      "session": "2025-01-07",
+      "applied": [
+        {
+          "kind": "split",
+          "event": "split-1",
+          "held": "0",
+          "converted": null,
+          "odd_lot": {},
+          "cancelled": {},
+          "note": "signal rebased by evidence regardless of holding"
+        }
+      ],
+      "orders": {
+        "trades": [],
+        "rejected": []
+      },
+      "positions": {},
+      "cash": "10000",
+      "receivable": "0.00",
+      "market_value": "0.00",
+      "nav": "10000.00"
+    },
+    {
+      "session": "2025-01-08",
+      "applied": [],
+      "orders": {
+        "trades": [
+          {
+            "side": "BUY",
+            "symbol": "SYN.A",
+            "qty": "200",
+            "price": "2.5",
+            "fee": "0.00"
+          },
+          {
+            "side": "BUY",
+            "symbol": "SYN.B",
+            "qty": "200",
+            "price": "4.4",
+            "fee": "0.00"
+          }
+        ],
+        "rejected": []
+      },
+      "positions": {
+        "SYN.A": "200",
+        "SYN.B": "200"
+      },
+      "cash": "8620.00",
+      "receivable": "0.00",
+      "market_value": "1380.00",
+      "nav": "10000.00"
+    }
+  ],
+  "config_sha256": "3b30b0c47144e1ccc27455b7f98e01e170445eeed86638a0a4c70523d37613c1",
+  "note": "synthetic end-to-end prototype; not a historical result"
+}
