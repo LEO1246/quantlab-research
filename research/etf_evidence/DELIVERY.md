@@ -338,3 +338,71 @@ actions/factors（便于合成测试）。滑点只做单边固定比例：买�
 **测试**：etf_evidence 79 项通过；Phase 1–3：84/25/18/70（1 系统跳过）全绿。
 
 **说明**：零滑点时净值由 100,368.24 变为 101,543.46，原因是修复了“无目标日清仓”错误——旧结果不是有效基线。
+
+## v15 Phase 5.0 合成因子 DSL（任务 PHASE_5_0_DSL_001）
+
+**范围**：仅新增 `research/etf_evidence/factor_dsl/` 与最小 `pipeline/run.py` 适配、`tests/test_factor_dsl.py`。
+`research/phase1..3` 零差异（`git status` 为空）。
+
+**实现**
+- `dsl.py`：白名单 tokenizer/递归下降解析器 → 自有 Node 树；运算符 `+ - * /`、`rank`、`ts_mean/std/delta/zscore`、`clip`；
+  窗口/边界只允许字面量；文本 ≤256 字节、≤24 节点、深度 ≤4、传播回看 ≤60 日；无 `eval/exec`，拒绝属性/下标/导入/动态参数；
+  除零、零方差、非有限输出 `None`，不补零。
+- `candidates.py`：固定 64 条候选，固定顺序与种子（`phase5.0-candidates/v1`），无效/重复同样计入预算。
+- `diagnostics.py`：逐日 RankIC（Spearman 均值）、ICIR（样本标准差，不年化）、五组等频收益与组单调性、最高组换手（半 L1）、
+  对旧库的相关性（同日重叠样本 |Spearman| 的逐日中位，≥0.90 判重复）；无样本/常量/覆盖不足/重叠不足/空库均为显式状态或原因，
+  不伪造通过；输出 `factor_diagnostics.json`（版本化）。
+- `signal.py`：`factor_signal.json`，升序 sessions × 唯一 sh./sz. 标的、有限数或 null、`availability=after_close`、
+  candidate/input/signal 指纹；校验错轴、重复、缺行、非有限值并拒绝。
+- `pipeline/run.py`：新增**可选** `strategy.type="external_signal"`（`signal_path`），按既有决策日收盘读当日行、下一合法开盘执行，
+  `null` 不参与排名；默认 `weekly_top2` 行为与撮合/账本/成本不变。
+
+**合成产物**
+- `factor_dsl/out/factor_diagnostics.json`：64 条候选（attempted=64）
+- `factor_dsl/out/factor_signal.json`：候选 c00、after_close、6×6、`signal_fingerprint=e2d8bcd024ce…`
+
+**复现（只用合成输入）**
+```bash
+cd D:/QuantLab/work/active/phase5-0-dsl-001/research/etf_evidence
+D:/QuantLab/work/active/gbbq-venv/Scripts/python.exe -B -m factor_dsl.run_demo          # exit 0
+D:/QuantLab/work/active/gbbq-venv/Scripts/python.exe -B -m unittest tests.test_factor_dsl tests.test_pipeline  # exit 0
+```
+
+**测试**：25 项通过（DSL/诊断/信号 13 + 管道 12），全部合成；未运行会读真实 gbbq/行情的套件。
+oracle 覆盖：RankIC `1,1,1,1,-1` → 0.6 / ICIR `0.6/sqrt(0.8)`；反号库判重复；四日重叠 `insufficient_overlap`；
+换手 `0,1` 均值 0.5；64 预算；未来扰动前缀不变；错轴/非有限/重复拒绝；管道外信号次日开盘成交且当日无该信号成交。
+
+**限制/风险**
+- 诊断器的去重/换手/单调性为固定评价器实现，未与第三方库交叉核；仅合成验证。
+- 管道适配是新增可选分支，未改动原策略路径；撮合仍为管道独立执行层。
+- 未做参数搜索、未启用真实数据、未生成生产阈值。
+- 候选提交被拒：`git add` 因沙箱无法写 `index.lock`（Permission denied），报告保留改动，未绕过；base `b3089ee0642c0a1bc94d6dfd0d8ad5e06b8040f3`。
+
+## v16 Phase 5.0 BLOCK 修订
+
+- **P0 面板/防未来**：`dsl.validate_panel` 强制每标的一致、升序、唯一交易日轴；`Evaluator` 与 `diagnostics.labels` 共用该校验；错轴、缺行、乱序、未来插行在构造期即 `DSLError`。补：第五只末日行插到首位、缺一行、两行互换三例均拒绝。
+- **P0 候选与标签分离**：`run_demo` 固定默认候选 `c00`（`--candidate-id` 可指定），只导出该候选的矩阵；诊断状态只写入体检报告，不再参与挑选或回退。补：只改下一日 open（候选 `close`）→ 诊断 IC 变化、导出候选与 values 不变。
+- **P1 去重/样本**：改为**逐旧因子**统计（各自 ≥5 个独立有效日、真中位数），任一 ≥0.90 判重复并输出每因子明细；不足且未能排除 → `insufficient_overlap`，不判 OK；IC 聚合以实际可用 IC 天数为门槛（<5 全部 `null` 并给原因），去掉分组死代码；换手与标签解耦、按同一最高组定义（6 标的用例）。
+- **P1 信号输入**：新增 `signal.load`，拒绝重复 JSON 键、缺 `version/candidate_id/input_fingerprint`、非 64 位小写 hex 指纹；管道适配改用它。
+- **P1 数值**：修 `_literal` 正号取 0（`clip(close,+5,10)` 现为 5）；`ts_std/zscore` 等极端有限值触发 `OverflowError` 时输出缺失。
+
+**测试**：32 项（DSL/诊断/信号 20 + 管道 12），全部合成。复跑：`-m factor_dsl.run_demo` exit 0；`-m unittest tests.test_factor_dsl tests.test_pipeline` exit 0。
+
+**产物**：`factor_dsl/out/factor_diagnostics.json`（64 候选，sha256 dc9fc52e…）、`factor_signal.json`（c00，after_close，sha256 8eaabb13…）。
+
+**路径清单**：`factor_dsl/{__init__,dsl,candidates,diagnostics,signal,run_demo}.py`、`factor_dsl/fixtures/synthetic_panel.json`、`factor_dsl/out/*.json`、`pipeline/run.py`、`tests/test_factor_dsl.py`、本 DELIVERY 节。
+
+## v17 Phase 5.0 复验两项闭环
+
+- **共享分组**：新增 `assign_groups()`（升序 `(值, 标的键)`，稳定键序），`quintiles` 与 `top_weights` 都只从它取组；
+  最高组与五分组完全一致，全并列与跨组边界并列不再分叉。补 3 例（全并列、9 标的跨界并列、明细 group_symbols）。
+- **统一指纹**：新增 `signal.canonical_matrix()`/`fingerprint()`，诊断与导出共用（int close 统一为 float），
+  同候选 `diagnostics.signal_fingerprint == factor_signal.signal_fingerprint`。补 1 例。
+- **管道预冻结判例强化**：显式断言首个决策日收盘读当日信号、真实订单只出现在下一交易日开盘、当日无该信号成交；
+  交换决策日相对排序后成交集合改变；改末日（未来）信号行后，先前成交逐笔不变。补 1 例（3 次运行对比）。
+- **空白/行尾**：改动文件均为既有 CRLF；无新增尾随空白；`git -c core.whitespace=cr-at-eol diff --check` 退出 0。
+
+**测试**：36 项通过（DSL/诊断/信号 24 + 管道 12），全部合成。
+`-m factor_dsl.run_demo` exit 0；`-m unittest tests.test_factor_dsl tests.test_pipeline` exit 0。
+
+产物：`factor_dsl/out/factor_diagnostics.json`（sha256 dc9fc52e…）、`factor_signal.json`（sha256 8eaabb13…）。

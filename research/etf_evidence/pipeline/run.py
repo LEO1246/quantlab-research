@@ -184,8 +184,21 @@ def run_stages(config: dict, out: Path, timings: dict):
         hashes['actions'] = sha(actions_copy)
         hashes['factors'] = sha(factors_copy)
     timings['inputs'] = 1
+    signal = None
+    strategy = (config.get('strategy') or {}).get('type', 'weekly_top2')
+    if strategy == 'external_signal':
+        signal_path = Path((config.get('strategy') or {}).get('signal_path', ''))
+        if not signal_path.is_file():
+            raise PipelineError('signal', f'signal matrix not found: {signal_path}')
+        signal_copy = inputs_dir / 'factor_signal.json'
+        shutil.copyfile(signal_path, signal_copy)
+        hashes['signal'] = sha(signal_copy)
+        from factor_dsl import signal as signal_mod
+        signal = signal_mod.load(signal_copy)
+        signal_mod.validate(signal, sessions=in_window, symbols=pool)
     return {'panel': panel, 'actions': actions, 'factors': factors, 'pool': pool,
-            'sessions': in_window, 'hashes': hashes, 'gbbq_sha256': gbbq_sha}
+            'sessions': in_window, 'hashes': hashes, 'gbbq_sha256': gbbq_sha,
+            'signal': signal}
 
 
 def adjusted_close(panel, factors, symbol, session) -> Decimal:
@@ -377,6 +390,21 @@ def run_backtest(feed: dict, config: dict) -> dict:
         pending = None
         if session in decisions and index + 1 < len(sessions):
             scores = []
+            strategy = (config.get('strategy') or {}).get('type', 'weekly_top2')
+            if strategy == 'external_signal':
+                signal = feed.get('signal')
+                if signal is None:
+                    raise PipelineError('signal', 'external_signal strategy needs a signal matrix')
+                row = signal['values'][session]
+                ranked = sorted([(value, symbol) for symbol, value in row.items()
+                                 if value is not None], key=lambda item: (-item[0], item[1]))
+                target = {}
+                for _, symbol in ranked[:2]:
+                    shares = core.shares_for(panel['rows'][(symbol, session)][3], per_budget)
+                    if shares:
+                        target[symbol] = shares
+                pending = target or None
+                continue
             previous = sessions[index - 1] if index else None
             if previous:
                 for symbol in pool:

@@ -1,0 +1,2505 @@
+{
+  "schema": "phase5.0-factor-diagnostics/v1",
+  "version": "phase5.0/v1",
+  "candidate_set": {
+    "version": "phase5.0-candidates/v1",
+    "limit": 64,
+    "attempted": 64
+  },
+  "library": {
+    "status": "empty_library",
+    "size": 0
+  },
+  "candidates": [
+    {
+      "id": "c00",
+      "expression": "close",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e2d8bcd024ce54ff05c179d80fb72a73689eefbadddcaee28136834b9a5e8ac2"
+    },
+    {
+      "id": "c01",
+      "expression": "open",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "4495feb8ef96c1a6812c3489694d5d51bf12a9a4cab1916dfc28131b5bd3c0b3"
+    },
+    {
+      "id": "c02",
+      "expression": "high",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "496869efa9b730d7863a86fa02c2ce26b9821765cd6c1d1b9d9eb28239a0032d"
+    },
+    {
+      "id": "c03",
+      "expression": "low",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "377900aec4336cb7c91acf766fe70057b370d20bd4e3971d243cab2ce1cdac59"
+    },
+    {
+      "id": "c04",
+      "expression": "volume",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "f5e141fbd090daa87d76624eef0c3ffb577577aa45b38f04675b29c32a2dd4e9"
+    },
+    {
+      "id": "c05",
+      "expression": "close / open",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e0ac69b58d18938a58dc29576bb9b823e067c5072aa790201881a3946716bb31"
+    },
+    {
+      "id": "c06",
+      "expression": "high - low",
+      "status": "constant",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "9e4b38bccd19a34c96a10b836c6e90b943ac8d73dbedf32865f7fe64182bf388"
+    },
+    {
+      "id": "c07",
+      "expression": "(high - low) / close",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": -1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.02994615796224844,
+          0.02659613068469153,
+          0.024021928156925342,
+          0.0211337051148186,
+          0.017870181819745666
+        ],
+        "monotonicity": -1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "110c58cab5cc952a3c95f041e2e2657ff3604c61e1183a6e53e5a339e87cfdbe"
+    },
+    {
+      "id": "c08",
+      "expression": "close / ts_mean(close,5)",
+      "status": "insufficient_coverage",
+      "reason": "only 1 usable IC days (<5)",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 1,
+        "daily": [
+          -1.0
+        ]
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 6,
+        "total_cells": 36,
+        "valid_days": 1,
+        "ic_days": 1
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "f8363907f983740d06dd3cb85090f912e02e5ccb89faa5c1bff496b34e28cd63"
+    },
+    {
+      "id": "c09",
+      "expression": "close / ts_mean(close,10)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c10",
+      "expression": "close / ts_mean(close,20)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c11",
+      "expression": "close / ts_mean(close,40)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c12",
+      "expression": "close / ts_mean(close,60)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c13",
+      "expression": "volume / ts_mean(volume,5)",
+      "status": "insufficient_coverage",
+      "reason": "only 1 usable IC days (<5)",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 1,
+        "daily": [
+          -1.0
+        ]
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 6,
+        "total_cells": 36,
+        "valid_days": 1,
+        "ic_days": 1
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "426b9294b69be0f8efa2e1a600c83bbbc10980789012d75e752e38b9dd6155f2"
+    },
+    {
+      "id": "c14",
+      "expression": "volume / ts_mean(volume,10)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c15",
+      "expression": "volume / ts_mean(volume,20)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c16",
+      "expression": "ts_delta(close,5) / close",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "755b19983398b7b7d50520c3d59646787acfd29ae077e0983ece348b8aaa2acf"
+    },
+    {
+      "id": "c17",
+      "expression": "ts_delta(close,10) / close",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c18",
+      "expression": "ts_zscore(close,5)",
+      "status": "constant",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 6,
+        "total_cells": 36,
+        "valid_days": 1,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "c6f9e39764080d808a919a8cd3b38686daf1de2bef3becda9865f2e3a34c4ac4"
+    },
+    {
+      "id": "c19",
+      "expression": "ts_zscore(close,10)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c20",
+      "expression": "ts_zscore(close,20)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c21",
+      "expression": "ts_zscore(close,40)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c22",
+      "expression": "ts_std(close,5) / close",
+      "status": "insufficient_coverage",
+      "reason": "only 1 usable IC days (<5)",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 1,
+        "daily": [
+          -1.0
+        ]
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 6,
+        "total_cells": 36,
+        "valid_days": 1,
+        "ic_days": 1
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "68d32710bc4df3e183fa9f2ec34006a4bea44840d0c0bb555b199089f76be34a"
+    },
+    {
+      "id": "c23",
+      "expression": "ts_std(close,10) / close",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c24",
+      "expression": "ts_mean(close,5) / ts_mean(close,20)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c25",
+      "expression": "ts_mean(close,10) / ts_mean(close,40)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c26",
+      "expression": "ts_mean(volume,5) / ts_mean(volume,20)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c27",
+      "expression": "rank(close)",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "4121fae44e1942cb1b9480d84012a88ca1abeccc424e03827334d8a9d1c905f2"
+    },
+    {
+      "id": "c28",
+      "expression": "rank(volume)",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "4121fae44e1942cb1b9480d84012a88ca1abeccc424e03827334d8a9d1c905f2"
+    },
+    {
+      "id": "c29",
+      "expression": "rank(close / ts_mean(close,5))",
+      "status": "insufficient_coverage",
+      "reason": "only 1 usable IC days (<5)",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 1,
+        "daily": [
+          -1.0
+        ]
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 6,
+        "total_cells": 36,
+        "valid_days": 1,
+        "ic_days": 1
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "70d57aa734e15908873af5a981e2bf0273c17217389833422f7fa9d2b4e901ea"
+    },
+    {
+      "id": "c30",
+      "expression": "rank(ts_delta(close,5))",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "5ea42a6d6d0254dd8cf821dd49c06505952e474941ff2ae544f36066d1a925ac"
+    },
+    {
+      "id": "c31",
+      "expression": "rank(ts_zscore(close,10))",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c32",
+      "expression": "rank(close / open)",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "4121fae44e1942cb1b9480d84012a88ca1abeccc424e03827334d8a9d1c905f2"
+    },
+    {
+      "id": "c33",
+      "expression": "clip(ts_zscore(close,20),-3,3)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c34",
+      "expression": "clip(ts_delta(close,5) / close,-0.1,0.1)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "a987a109957ffcde1b7b20974d25d80929cbd2e08419fa20307a94f3676488ab"
+    },
+    {
+      "id": "c35",
+      "expression": "ts_mean(close / open,5)",
+      "status": "insufficient_coverage",
+      "reason": "only 1 usable IC days (<5)",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 1,
+        "daily": [
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 6,
+        "total_cells": 36,
+        "valid_days": 1,
+        "ic_days": 1
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "67aa35a7e5d555d9a2dcc2664b22e20fb8f84542dc6b4e50f34f36a5c896ce6a"
+    },
+    {
+      "id": "c36",
+      "expression": "ts_mean(high - low,10)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c37",
+      "expression": "ts_mean(ts_std(close,5),10)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c38",
+      "expression": "close / ts_mean(close,5) - 1",
+      "status": "insufficient_coverage",
+      "reason": "only 1 usable IC days (<5)",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 1,
+        "daily": [
+          -1.0
+        ]
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 6,
+        "total_cells": 36,
+        "valid_days": 1,
+        "ic_days": 1
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "4962a5e83fe31e606d3287ccb5c074cfa0b27677546ea75af5d8e786da9d9666"
+    },
+    {
+      "id": "c39",
+      "expression": "(close - ts_mean(close,20)) / ts_std(close,20)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c40",
+      "expression": "(ts_mean(close,5) - ts_mean(close,20)) / ts_std(close,20)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c41",
+      "expression": "volume / ts_mean(volume,5) - 1",
+      "status": "insufficient_coverage",
+      "reason": "only 1 usable IC days (<5)",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 1,
+        "daily": [
+          -1.0
+        ]
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 6,
+        "total_cells": 36,
+        "valid_days": 1,
+        "ic_days": 1
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "b5f9d26d6b25a8555f29be26a77f9ef7eb07d479a575ad1eb66e734a5c9bc568"
+    },
+    {
+      "id": "c42",
+      "expression": "ts_delta(volume,10)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c43",
+      "expression": "rank(ts_delta(volume,10))",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c44",
+      "expression": "close / (high + 0.000001)",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "57bdf03b28341a94125dd60aeb0a973551ebb17bac39517e05b00704f0a4c0b9"
+    },
+    {
+      "id": "c45",
+      "expression": "low / close",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": -1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.02994615796224844,
+          0.02659613068469153,
+          0.024021928156925342,
+          0.0211337051148186,
+          0.017870181819745666
+        ],
+        "monotonicity": -1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "268015b15815f381cc084ad66e868738d43e2faa5b314e8dcb8c66dc6a7b6717"
+    },
+    {
+      "id": "c46",
+      "expression": "(close - open) / open",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": 1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.019501943467282134,
+          0.024021928156925342,
+          0.02659613068469153,
+          0.02890492864766201,
+          0.030987387276834876
+        ],
+        "monotonicity": 1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "4dc205a5f169bac5ca3ea399282dcb4fe3f27d137b0507a6bb72c6671fb20296"
+    },
+    {
+      "id": "c47",
+      "expression": "ts_mean((close - open) / open,5)",
+      "status": "insufficient_coverage",
+      "reason": "only 1 usable IC days (<5)",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 1,
+        "daily": [
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 6,
+        "total_cells": 36,
+        "valid_days": 1,
+        "ic_days": 1
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "c592edfa47bb59abf0a3ab3af6169e8044dbb243629eb75bc8db2143d2be9326"
+    },
+    {
+      "id": "c48",
+      "expression": "ts_std((close - open) / open,10)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c49",
+      "expression": "rank(ts_mean(close / open,20))",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c50",
+      "expression": "clip(close / ts_mean(close,60),0.5,1.5)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c51",
+      "expression": "clip(ts_zscore(volume,20),-3,3)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c52",
+      "expression": "(high - close) / (high - low + 0.000001)",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": -1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.02994615796224844,
+          0.02659613068469153,
+          0.024021928156925342,
+          0.0211337051148186,
+          0.017870181819745666
+        ],
+        "monotonicity": -1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "82ac0d9aef0c661eef8ad382114b85d5a67fe749db4d943af81be17a0a1e8337"
+    },
+    {
+      "id": "c53",
+      "expression": "rank((high - low) / close)",
+      "status": "ok",
+      "reason": null,
+      "ic": {
+        "mean": -1.0,
+        "icir": null,
+        "days": 5,
+        "daily": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ]
+      },
+      "groups": {
+        "group_means": [
+          0.02994615796224844,
+          0.02659613068469153,
+          0.024021928156925342,
+          0.0211337051148186,
+          0.017870181819745666
+        ],
+        "monotonicity": -1.0,
+        "days": 5
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 30,
+        "total_cells": 36,
+        "valid_days": 5,
+        "ic_days": 5
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "8a76938bad48384850d339b69e5b7c5ce074b9f560264c2e11f46a0e59a3a33e"
+    },
+    {
+      "id": "c54",
+      "expression": "ts_mean(volume,5) / ts_mean(volume,60)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c55",
+      "expression": "ts_delta(ts_mean(close,5),5)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c56",
+      "expression": "rank(ts_mean(close,10) / close)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c57",
+      "expression": "rank(ts_std(close,20))",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c58",
+      "expression": "ts_zscore(volume,10)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c59",
+      "expression": "close / ts_std(close,20)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c60",
+      "expression": "rank(close / ts_mean(close,20))",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c61",
+      "expression": "ts_mean(rank(close),5)",
+      "status": "insufficient_coverage",
+      "reason": "only 1 usable IC days (<5)",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 1,
+        "daily": [
+          1.0
+        ]
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": 0.0,
+        "daily": [
+          0.0
+        ]
+      },
+      "coverage": {
+        "valid_cells": 6,
+        "total_cells": 36,
+        "valid_days": 1,
+        "ic_days": 1
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "8385e41150b6d3c468fb5fcd56f2b7b833b3b3129f1711b8a115cca2aaa2a2ed"
+    },
+    {
+      "id": "c62",
+      "expression": "clip(ts_zscore(volume,60),-3,3)",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    },
+    {
+      "id": "c63",
+      "expression": "ts_delta(close,60) / close",
+      "status": "no_samples",
+      "reason": "no cross-sectional variation or no usable label rows",
+      "ic": {
+        "mean": null,
+        "icir": null,
+        "days": 0,
+        "daily": []
+      },
+      "groups": {
+        "group_means": null,
+        "monotonicity": null,
+        "days": 0
+      },
+      "turnover": {
+        "mean": null,
+        "daily": []
+      },
+      "coverage": {
+        "valid_cells": 0,
+        "total_cells": 36,
+        "valid_days": 0,
+        "ic_days": 0
+      },
+      "correlation": {
+        "library_size": 0,
+        "factors": [],
+        "duplicate": false,
+        "status": "empty_library"
+      },
+      "signal_fingerprint": "e9310a2a3fd2d8c4695393f685a426246c9a99c32aeae8d1b488e8e6e7d8e45e"
+    }
+  ]
+}
