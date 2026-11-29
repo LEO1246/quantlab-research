@@ -282,3 +282,59 @@ venv `D:/QuantLab/work/active/gbbq-venv/Scripts/python.exe`，`TMP/TEMP` 指向�
 `gbbq-venv` + 工作树 TMP/TEMP：`python -B -m unittest discover -s tests` → **67 项通过**（v11 的 64 + 新增 3）。
 
 提交仍待有写权限身份执行（本会话 `index.lock` 被沙箱拒绝，未绕过）。
+
+## v13 Phase 4 一键研究管道（B 方案）
+
+**入口**
+
+```bash
+cd D:/QuantLab/work/active/etf-evidence-upgrade-001
+TMP=... TEMP=... /d/QuantLab/work/active/gbbq-venv/Scripts/python.exe -B \
+  -m research.etf_evidence.pipeline.run --config research/etf_evidence/pipeline/configs/demo.json \
+  --out research/etf_evidence/out_pipeline
+```
+
+**配置**：`pipeline/configs/demo.json`（10 只、2023-01-03..2025-12-31、0 bps）、
+`demo-slip20.json`（滑点 20）、`pool4-gbbq.json`（4 只、2024 年、冷启动跑 gbbq 入库与因子）、
+`bad-window.json`（越界负例）。池、窗口、预算、佣金、`slippage_bps`、`run.gbbq_ingest` 全在配置里。
+
+**实现**：`pipeline/run.py` 顺序执行 快照→gbbq 入库→因子→回测→summary；`run.gbbq_ingest=false` 时用配置的
+actions/factors（便于合成测试）。滑点只做单边固定比例：买入 `open×(1+bps/1e4)`、卖出 `open×(1-bps/1e4)`，
+佣金按调整后成交额；`slippage_bps=0` 即原行为。不实现冲击/容量/成交概率（summary 显式声明）。
+
+**六条验收实测**
+
+1. 冷启动单命令：demo 配置一次跑通，产出 `summary.json`、`details.json`、`inputs/`。
+2. 同配置重跑：`digest` 与 `details_sha256` 完全一致（两次实测相同）。
+3. 滑点：0 bps 净值 100,368.24；20 bps 净值 94,591.74，滑点成本 5,785.07，佣金按调整额计。
+4. 换池换窗：pool4-gbbq 用 4 只、2024 年，冷启动含 gbbq 入库与因子重算，一次跑通。
+5. 越界窗口：`last=2026-12-31` 超过 IS 末日 → 非零退出、`failure.json`、无 `summary.json`；配置错误同样处理。
+6. 底座零差异：`git status` 对 research/phase1..phase3 为空；四套件 84/25/18/70（1 跳过）全绿。
+
+**测试**：新增 `tests/test_pipeline.py` 8 项；全套 `python -B -m unittest discover -s tests` = **75 项通过**。
+
+**未做/需说明**：不引入冲击与容量模型；不做参数寻优；未重跑周频 vs 固定持有结论；分红现金按除息日持仓入账
+（近似，summary 覆盖标记单独列出有无动作证据）；`code_commit` 取当前 HEAD（本会话无法提交，`index.lock` 被沙箱拒绝）。
+
+## v14 管道公司行为结算修复（P0）
+
+- **分红**：除息日收盘按**实际持仓**调用 `ledger.post_ex_date_cash()`（复用已有口径），现金入账；无持仓也记录“查过、未付”。
+- **份额变更**：除息日开盘按公告比例换算持仓，并只取消该券旧目标（若持有则按换算后份数续持），不再误卖。
+- **本日公司行为与现金**：details 每日新增 `corporate_actions`（含 type/symbol/held/cash）、`actions_checked`（当日查过的事件数）、`dividend_cash`；summary 的 `dividends_cash` 与逐日之和对账。
+- **无目标日持有语义修复**：pending=None 时不再按空目标清仓（此前会把持仓全部卖掉，导致后续除息日无持仓、分红恒 0）。
+- **测试新增 4 项**：持仓穿越除息日得分红（按当日持仓×每份金额精确断言）、持仓穿越份额变更翻倍且当日不误卖、空仓除息不产生现金且仍显 actions_checked、独立恒等式（现金 = 初始 + 分红 − 买额 − 费 + 卖额 − 费；市值 = 份额×收盘；nav = 现金 + 市值），不再只断言 nav 自洽。
+
+### 实测（重跑同一套验收）
+
+| 项 | 结果 |
+| --- | --- |
+| 冷启动 | demo 一次跑通 |
+| 确定性 | 两次 digest 一致 |
+| 滑点 | 0bps 净值 101,543.46；20bps 97,169.55；滑点成本 4,374.03；佣金按调整额 |
+| 换池换窗 | pool4 2024 跑通（净值 101,654.17，事件查过 3 天、当日未持有付款券故 0） |
+| 越界 | exit 2、仅 failure.json |
+| 2023-01-16 分红 | 510300 持 1200 份 × 0.064 = **76.80**，details 显式记录；510880 当日无持仓记 0 并留痕 |
+
+**测试**：etf_evidence 79 项通过；Phase 1–3：84/25/18/70（1 系统跳过）全绿。
+
+**说明**：零滑点时净值由 100,368.24 变为 101,543.46，原因是修复了“无目标日清仓”错误——旧结果不是有效基线。

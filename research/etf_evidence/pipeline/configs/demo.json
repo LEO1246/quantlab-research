@@ -1,0 +1,36 @@
+{
+  "schema": "phase4.pipeline/v1",
+  "inputs": {
+    "panel": "D:/QuantLab/work/active/etf-evidence-long-is-001/panel.json",
+    "factors": "D:/QuantLab/work/active/etf-factors-002/factors.json",
+    "actions_db": "D:/QuantLab/work/active/etf-actions-store-001/corporate_actions.sqlite3",
+    "gbbq": "D:/QuantLab/data/raw/tdx/gbbq"
+  },
+  "run": {
+    "gbbq_ingest": false
+  },
+  "pool": [
+    "sh.510300",
+    "sh.510500",
+    "sh.510880",
+    "sh.512800",
+    "sh.512880",
+    "sh.512890",
+    "sh.515180",
+    "sh.512480",
+    "sh.516160",
+    "sz.159915"
+  ],
+  "window": {
+    "first": "2023-01-03",
+    "last": "2025-12-31"
+  },
+  "initial_cash": "100000",
+  "portfolio_budget": "10000",
+  "per_symbol_budget": "5000",
+  "fee_rate": "0.0003",
+  "slippage_bps": 0,
+  "strategy": {
+    "type": "weekly_top2"
+  }
+}
