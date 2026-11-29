@@ -21,7 +21,8 @@ CREATE TABLE factors(symbol TEXT, date TEXT, num TEXT, den TEXT, PRIMARY KEY(sym
 
 def make_database(path: Path, sessions=None, symbols=None, trend=True, partition='IS',
                   last=None, broken_factor=False, extra_symbol=None, mode='plain',
-                  events=None, bad_price=False, missing_factor=False) -> Path:
+                  events=None, bad_price=False, missing_factor=False,
+                  extra_actions=None) -> Path:
     sessions = sessions or [f'2025-01-{d:02d}' for d in range(1, 21)]
     symbols = symbols or [f'sh.{600000 + i}' for i in range(6)]
     events = events or []
@@ -76,6 +77,8 @@ def make_database(path: Path, sessions=None, symbols=None, trend=True, partition
                        (event['symbol'], event['ex_date'], event['kind'],
                         str(event.get('cash_per_share', '0')),
                         str(event.get('share_ratio', '1')), 1))
+        for row in extra_actions or []:
+            db.execute('INSERT INTO actions VALUES (?,?,?,?,?,?)', row)
         if extra_symbol:
             db.execute('INSERT INTO prices VALUES (?,?,?,?,?,?)',
                        (extra_symbol, sessions[0], 10000, 10100, 9900, 10000))

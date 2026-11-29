@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 
-from etf_is_research import admission, closed_loop          # noqa: E402
+from etf_is_research import admission, closed_loop, recover_is  # noqa: E402
 from etf_is_research.fixtures import make_database          # noqa: E402
 
 
@@ -264,6 +264,164 @@ class LoopTests(unittest.TestCase):
         self.assertEqual(code, 3)
         failure = json.loads((self.folder / 'out' / 'failure.json').read_text(encoding='utf-8'))
         self.assertEqual(failure['reason'], 'meta_phase_not_is')
+
+
+class RecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.folder = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_recovers_a_clean_copy_excluding_only_post_cap_actions(self):
+        pool = sorted(admission.APPROVED)
+        sessions = days(12)
+        extra = [(pool[0], '2026-01-19', 'cash_dividend', '0.1', '1', 1),
+                 (pool[1], '2026-02-02', 'share_change', '0', '2', 11)]
+        source = make_database(self.folder / 'source.db', sessions=sessions,
+                               symbols=pool, extra_actions=extra)
+        before = admission.sha(source)
+        result = recover_is.recover(source, self.folder / 'recovery')
+        self.assertEqual(result['excluded']['count'], 2)
+        self.assertEqual(result['copy']['pool_size'], 20)
+        self.assertEqual(admission.sha(source), before)
+        receipt = admission.admit(self.folder / 'recovery' / 'is_dataset.sqlite3', mode='real')
+        self.assertEqual(receipt['sessions'], 12)
+        self.assertEqual(receipt['rows']['actions'], 0)
+        self.assertTrue((self.folder / 'recovery' / 'recovery_receipt.json').is_file())
+
+    def test_off_axis_kept_action_is_refused_without_a_copy(self):
+        pool = sorted(admission.APPROVED)
+        source = make_database(self.folder / 'source.db', sessions=days(12), symbols=pool,
+                               extra_actions=[(pool[0], '2025-01-02', 'cash_dividend', '0.1', '1', 1)])
+        with self.assertRaises(recover_is.RecoveryError) as caught:
+            recover_is.recover(source, self.folder / 'recovery')
+        self.assertEqual(caught.exception.reason, 'action_outside_axis')
+        self.assertFalse((self.folder / 'recovery' / 'is_dataset.sqlite3').exists())
+        code = recover_is.main(['--source', str(source), '--out', str(self.folder / 'r2')])
+        self.assertEqual(code, 3)
+        self.assertTrue((self.folder / 'r2' / 'refusal_receipt.json').is_file())
+        self.assertFalse((self.folder / 'r2' / 'is_dataset.sqlite3').exists())
+
+    def test_source_session_anomalies_are_refused_not_normalised(self):
+        pool = sorted(admission.APPROVED)
+        source = make_database(self.folder / 'phase.db', sessions=days(6), symbols=pool)
+        connection = sqlite3.connect(source)
+        try:
+            connection.execute("UPDATE sessions SET phase='oos' WHERE ordinal=1")
+            connection.commit()
+        finally:
+            connection.close()
+        with self.assertRaises(recover_is.RecoveryError) as caught:
+            recover_is.recover(source, self.folder / 'r1')
+        self.assertEqual(caught.exception.reason, 'source_sessions_phase')
+        self.assertFalse((self.folder / 'r1' / 'is_dataset.sqlite3').exists())
+        ordinal = make_database(self.folder / 'ord.db', sessions=days(6), symbols=pool)
+        connection = sqlite3.connect(ordinal)
+        try:
+            connection.execute('UPDATE sessions SET ordinal=6 WHERE ordinal=5')
+            connection.commit()
+        finally:
+            connection.close()
+        with self.assertRaises(recover_is.RecoveryError) as caught:
+            recover_is.recover(ordinal, self.folder / 'r2')
+        self.assertEqual(caught.exception.reason, 'source_sessions_ordinal')
+
+    def test_out_of_range_rows_are_counted_not_selected(self):
+        pool = sorted(admission.APPROVED)
+        extra = [(pool[0], '2026-01-19', 'not_a_kind', '-5', '-1', 99)]
+        source = make_database(self.folder / 'garbage.db', sessions=days(6), symbols=pool,
+                               extra_actions=extra)
+        result = recover_is.recover(source, self.folder / 'recovery')
+        self.assertEqual(result['excluded']['count'], 1)
+        self.assertEqual(result['copy']['actions_kept'], 0)
+
+    def test_failure_leaves_no_published_copy_or_temp_directory(self):
+        pool = sorted(admission.APPROVED)
+        source = make_database(self.folder / 'broken.db', sessions=days(6), symbols=pool,
+                               broken_factor=True)
+        before = set(Path(tempfile.gettempdir()).glob('is-recovery-*'))
+        code = recover_is.main(['--source', str(source), '--out', str(self.folder / 'r3')])
+        self.assertEqual(code, 3)
+        self.assertFalse((self.folder / 'r3' / 'is_dataset.sqlite3').exists())
+        self.assertTrue((self.folder / 'r3' / 'refusal_receipt.json').is_file())
+        after = set(Path(tempfile.gettempdir()).glob('is-recovery-*'))
+        self.assertEqual(before, after)
+
+    def test_receipt_failure_publishes_nothing(self):
+        from unittest import mock
+        pool = sorted(admission.APPROVED)
+        source = make_database(self.folder / 'ok.db', sessions=days(6), symbols=pool)
+        out = self.folder / 'out'
+        with mock.patch.object(Path, 'write_text', side_effect=OSError('disk full')):
+            with self.assertRaises(recover_is.RecoveryError) as caught:
+                recover_is.recover(source, out)
+        self.assertEqual(caught.exception.reason, 'receipt_write_failed')
+        self.assertFalse((out / 'is_dataset.sqlite3').exists())
+        self.assertFalse((out / 'recovery_receipt.json').exists())
+        self.assertEqual(list(self.folder.glob('.out.staging-*')), [])
+
+    def test_publish_failure_cleans_receipt_and_staging(self):
+        from unittest import mock
+        pool = sorted(admission.APPROVED)
+        source = make_database(self.folder / 'ok.db', sessions=days(6), symbols=pool)
+        out = self.folder / 'out'
+        with mock.patch.object(recover_is, '_publish_file',
+                               side_effect=OSError('cross volume')):
+            with self.assertRaises(recover_is.RecoveryError) as caught:
+                recover_is.recover(source, out)
+        self.assertEqual(caught.exception.reason, 'publish_failed')
+        self.assertFalse((out / 'is_dataset.sqlite3').exists())
+        self.assertFalse((out / 'recovery_receipt.json').exists())
+        self.assertEqual(list(self.folder.glob('.out.staging-*')), [])
+
+    def test_race_created_final_file_is_never_unlinked_or_overwritten(self):
+        from unittest import mock
+        pool = sorted(admission.APPROVED)
+        source = make_database(self.folder / 'ok.db', sessions=days(6), symbols=pool)
+        out = self.folder / 'out'
+        foreign = b'foreign-database-bytes'
+
+        def racing(staged, final):
+            final.write_bytes(foreign)
+            raise OSError('exists')
+
+        with mock.patch.object(recover_is, '_publish_file', side_effect=racing):
+            with self.assertRaises(recover_is.RecoveryError) as caught:
+                recover_is.recover(source, out)
+        self.assertEqual(caught.exception.reason, 'publish_failed')
+        self.assertEqual((out / 'is_dataset.sqlite3').read_bytes(), foreign)
+        self.assertFalse((out / 'recovery_receipt.json').exists())
+
+    def test_existing_empty_output_directory_is_refused(self):
+        pool = sorted(admission.APPROVED)
+        source = make_database(self.folder / 'ok.db', sessions=days(6), symbols=pool)
+        out = self.folder / 'existing'
+        out.mkdir()
+        with self.assertRaises(recover_is.RecoveryError) as caught:
+            recover_is.recover(source, out)
+        self.assertEqual(caught.exception.reason, 'output_not_fresh')
+        self.assertEqual(list(out.iterdir()), [])
+
+    def test_unsafe_or_non_empty_output_writes_nothing(self):
+        pool = sorted(admission.APPROVED)
+        source = make_database(self.folder / 'source.db', sessions=days(12), symbols=pool)
+        out = self.folder / 'busy'
+        out.mkdir()
+        (out / 'keep.txt').write_text('keep', encoding='utf-8')
+        with self.assertRaises(recover_is.RecoveryError) as caught:
+            recover_is.recover(source, out)
+        self.assertEqual(caught.exception.reason, 'output_not_fresh')
+        self.assertEqual(sorted(p.name for p in out.iterdir()), ['keep.txt'])
+
+    def test_sidecar_is_refused(self):
+        pool = sorted(admission.APPROVED)
+        source = make_database(self.folder / 'source.db', sessions=days(6), symbols=pool)
+        Path(str(source) + '-wal').write_bytes(b'x')
+        with self.assertRaises(recover_is.RecoveryError) as caught:
+            recover_is.recover(source, self.folder / 'recovery')
+        self.assertEqual(caught.exception.reason, 'unsafe_sidecar')
 
 
 if __name__ == '__main__':

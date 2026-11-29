@@ -29,7 +29,7 @@ def main(argv=None) -> int:
     if args.out.exists():
         import shutil
         shutil.rmtree(args.out)
-    args.out.mkdir(parents=True, exist_ok=True)
+    args.out.mkdir(parents=True)
     db = make_database(args.out / 'synthetic_is.sqlite3', sessions=sessions, mode='intraday')
     result = closed_loop.run(db, args.out / 'run', mode='synthetic')
     print(json.dumps({'status': result['status'],

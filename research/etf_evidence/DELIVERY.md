@@ -483,3 +483,50 @@ D:/QuantLab/work/active/gbbq-venv/Scripts/python.exe -B -m etf_is_research.close
 - **测试**：16 项通过（准入/快照并发/默认严格/WAL/安全输出/结算等）；5.0 两套 42 项通过；Phase 1–3 零差异。
 - **复跑**：`make_fixture` exit 0（ok/c05，30/15）；`closed_loop --mode synthetic` exit 0；5.1 单测 exit 0；5.0 套件 exit 0。
 - **产物**：synthetic_is.sqlite3 sha `0fcdbae7…`、summary sha `22852ad8…`；生成目录仍仅本地留痕，不进候选/外审包。
+
+## v23 Phase 5.1 IS 副本恢复（授权源，仓外产出）
+
+- **入口**：`research/etf_evidence/etf_is_research/recover_is.py`（合成测试 4 项）；
+  单只读事务读出源库，核对前后哈希与 sidecar，仅剔除 `actions.ex_date > 2025-12-31`（只计数），
+  其余 meta/sessions/prices/factors/actions 原样写入新库；写出后用 `admission` 真实模式重新准入，
+  失败则删除副本并保留拒绝回执。
+- **授权源**：`D:/QuantLab/work/active/oos-custody-001/is_dataset.sqlite3`（只读，哈希前后 `815e932c…` 不变）。
+- **产出**：`D:/QuantLab/work/active/phase5-1-is-recovery-001/is_dataset.sqlite3`（sha `b2181a8d…`）、
+  `recovery_receipt.json`；仓外，不进源码候选。
+- **结果**：sessions 727（2023-01-03..2025-12-31）、pool 20、prices 14540、factors 14540、actions 保留 17、
+  仅剔除 7 条超 IS 上限动作；真实模式复核通过；价格/因子/会话未裁剪填补。
+- **命令**：`python -B -m etf_is_research.recover_is --source <源库> --out <新目录>` → exit 0。
+- **边界**：未读 OOS/口令/母库；不显示事件与价格明细；不回测真实数据；源库未写未删。
+
+## v24 Phase 5.1 恢复入口收紧（仅代码，真实副本未重跑）
+
+- `recover_is.py` 改为：越界 actions 只用 `SELECT COUNT(*)` 计数，**不再取回其字段**；只 `SELECT ... WHERE ex_date <= IS_LAST` 读取 IS 内动作。
+- `sessions` 读取三列并**原样写入**；原表 `phase != 'is'` 或 `ordinal` 不连续立即拒绝（`source_sessions_phase/ordinal`），
+  不再重写 phase/ordinal 把坏源规范化为 IS。
+- 临时副本建在独立系统临时目录，真实模式准入通过后才移动到输出；任何写入/准入/哈希失败均不留下发布路径，临时目录清理。
+- 别名/非空输出/sidecar 拦截保持；拒绝回执写入安全空目录，失败路径不发布副本。
+- **合成反例**：sessions.phase=oos、ordinal 断档、越界动作携带非法 kind/负值（仍只计数不选中）、因子异常导致准入失败后
+  无发布文件且无残留临时目录、非空输出/别名/sidecar。5.1 单测 23 项通过；5.0 两套 42 项通过；Phase 1–3 零差异。
+- **真实产出未改动**：主控已核的 `phase5-1-is-recovery-001/` 与唯一冻结实跑均未重跑、未改写。
+
+## v25 Phase 5.1 发布步收紧（同卷暂存、原子无覆盖、回执先行）
+
+- 暂存目录改为**输出父目录下的同卷专用目录**（`.{out}.staging-*`），库文件不再暂存在最终文件名位置，避免跨盘 `move`。
+- 顺序改为：读取/校验 → 写暂存库 → 真实模式准入 → **源最终 SHA 与 sidecar 再核** → 写回执（暂存） → 回执落盘 →
+  **最后一步以同卷 `os.link` 原子无覆盖发布库**；回执先于库发布，若库发布失败则撤回本次回执与库、清理暂存，
+  不触碰既存用户文件；新建输出目录在失败且为空时一并移除。
+- 故障注入：回执写入失败（`receipt_write_failed`）与发布失败（`publish_failed`）两例 → 最终路径无库、无回执、
+  无残留 `.staging-*` 目录，异常以 `RecoveryError` 抛出；CLI 退出 3 并留拒绝回执（安全空目录）。
+- 自测（合成）：5.1 单测 **25 项通过**；5.0 两套 42 项通过；Phase 1–3 零差异。**未重跑真实恢复/回测**，
+  `phase5-1-is-recovery-001/` 既有产物未改写。
+
+## v26 Phase 5.1 发布 no-clobber 修正
+
+- 合同简化为**输出目录必须此前不存在**：已存在（空目录、文件、symlink、非空）一律 `output_not_fresh` 且不向内写任何文件。
+- 发布顺序：暂存库就绪 → 真实准入 → 源最终 SHA/sidecar 再核 → 写回执暂存 → **新建输出目录**（原子 mkdir，已存在即失败）
+  → 以 `open(...,'x')` 无覆盖写回执 → 最后 `os.link` 原子无覆盖发布库。
+- 失败清理只针对**本次创建且身份一致**的文件：记录回执 `(st_dev, st_ino)`，仅当仍匹配才 unlink；绝不 unlink 未由本次创建的数据库；
+  输出目录仅在本次新建且为空时移除。拒绝回执同样 no-clobber（`x` 模式）。
+- 合成故障注入：回执写失败、发布失败、**最终路径被并发抢先创建**（既存 DB 字节不变、我们的回执被清理）、已存在空目录拒绝；
+  真实产物未重跑。
+- 自测：5.1 单测 **27 项通过**；5.0 两套 42 项通过；`make_fixture` 合成闭环 exit 0；Phase 1–3 零差异。
