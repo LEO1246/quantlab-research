@@ -428,3 +428,58 @@ oracle 覆盖：RankIC `1,1,1,1,-1` → 0.6 / ICIR `0.6/sqrt(0.8)`；反号库�
 - **产物不变**：`factor_diagnostics.json` sha256 `dc9fc52e…`、`factor_signal.json` `8eaabb13…`。
 - **复跑**：`-m factor_dsl.run_demo` exit 0；`-m unittest tests.test_factor_dsl tests.test_pipeline` exit 0（42 项：30 + 12）；
   `git -c core.whitespace=cr-at-eol diff --check` exit 0。
+
+## v20 Phase 5.1 合成 IS 闭环（PHASE_5_1_ETF_IS_001）
+
+**范围**：新增 `research/etf_evidence/etf_is_research/`（admission、closed_loop、fixtures、make_fixture、configs、out_synthetic）与 `tests/test_etf_is_research.py`。
+复用 5.0 `factor_dsl`（64 候选/去重/RankIC/换手/after_close）与 4.1 `pipeline.run`；未改 Phase 1–4.1、撮合与账本；Phase 1–3 `git status` 为空。仅合成，未读真实库/OOS/母库/口令。
+
+**入口**
+```bash
+cd D:/QuantLab/work/active/phase5-1-etf-is-001/research/etf_evidence
+D:/QuantLab/work/active/gbbq-venv/Scripts/python.exe -B -m etf_is_research.make_fixture   # 合成库 + 闭环
+D:/QuantLab/work/active/gbbq-venv/Scripts/python.exe -B -m etf_is_research.closed_loop   --database etf_is_research/out_synthetic/synthetic_is.sqlite3 --out etf_is_research/out_cli --allow-any-pool
+```
+
+**准入**：`mode=ro` 打开、源库哈希前后一致；检查 meta.partition=IS、last ≤ 2025-12-31、sessions 升序唯一且 phase 全 `is`、标的/日期均在池与日历内、20 只（合成可用 `--allow-any-pool`）、因子=按事件因果累计乘积；任一失败 `AdmissionError` 并写 `failure.json`，CLI 退出 3。
+**闭环**：前 2/3（向下取整）诊断、后 1/3 验证；筛选标签只用前段；候选按固定 ID 顺序取首个 RankIC>0、单调性>0、ICIR/换手完整且状态 `ok` 者；无晋级写 `not_advanced.json`，不产 summary。验证段独立现金、次日开盘执行；报告为同一 IS 的留出段而非盲 OOS。
+**volume**：旧库无 volume 列，`volume` 候选计为 `unrated:no_volume_column`，不插值不接第二源；receipt 记录策略。
+**参考库**：固定两条参考表达式（非生产库），去重按 5.0 逐因子口径。
+
+**证据（合成）**
+- `out_synthetic/run/loop_receipt.json`：status ok、candidate c05、screen 2024-01-01..02-09（30 日）、validation 02-12..03-01（15 日）。
+- `out_synthetic/run/pipeline/summary.json`：window=validation、end_nav 100160.58、6 笔、digest 130cdbbf…、slippage 0。
+- `factor_signal.json`（after_close，sha256 8b9f7827…），`synthetic_is.sqlite3`（sha256 d6540e7a…）。
+- 复跑：`make_fixture` exit 0；`closed_loop --allow-any-pool` exit 0；5.0 套件 exit 0；5.1 单测 8 项通过；Phase 1–3 零差异。
+
+**未做/风险**：真实 IS 库未准入（按授权等待主控确认）；验证段仅 15 个交易日、成交样本小；参考库为两条表达式不代表生产因子库；组合预算/滑点取默认；不构成盲 OOS 结论。
+
+## v21 Phase 5.1 BLOCK 修复（真实 Phase-4 元字段与账本动作）
+
+- **真实契约**：`admission` 只接受 Phase-4 `write_db` 格式——meta 键严格为 `phase/first/last/sessions/symbols`，值均为 JSON 文本；
+  校验 phase=IS、日期 ≤ 2025-12-31、sessions 升序唯一/ordinal 连续、meta 与表一致。
+- **真实池**：默认 `mode='real'` 要求**确切 20 只已批准键集合**（与冻结 structured_feed 池常量一致），并核对 meta.symbols；
+  矩阵必须全覆盖：价格唯一正整数四价、因子全覆盖正分数、动作标的/日期在池与日历内；缺格/坏格/池外/非正价复用拒；
+  `mode='synthetic'` 仅用于合成夹具（≥5 只），不存在用开关放宽真实运行。
+- **因子/动作**：单一前向遍历按事件因果累计核对，缺失因子直接拒绝，不再回退 `(1,1)`；不逐格重扫。
+- **账本联动**：验证日动作（现金分红/份额变更）写入 pipeline actions；pipeline 复用原引擎在除息日收盘/开盘结算。
+  合成测试断言分红日 `dividend_cash>0`、拆分日持仓精确翻倍且不误卖。
+- **单一快照**：准入、筛选、适配共用同一个只读连接；不再准入后重新打开；输出目录若已有成功回执/摘要则拒绝
+  （`output_not_fresh`，不删除用户文件），输入与输出别名拒绝，缺库写明确拒绝回执并退出 3。
+- **分段**：前段 ≥20 交易日、后段 ≥5 日，否则拒绝；开场代理 `BAR_OPEN_PROXY` 在回执中显式披露。
+- **测试**：13 项（准入 5、分段 1、闭环 3、新鲜度/结算 4）通过；5.0 两套 42 项通过；Phase 1–3 零差异。
+- **复跑**：`make_fixture` exit 0（ok/c05，screen 30/validation 15）；`closed_loop --mode synthetic` exit 0；
+  summary end_nav 100160.58、6 笔、digest `baa56f1a…`；synthetic_is.sqlite3 sha `0fcdbae7…`。
+- **留痕**：`etf_is_research/out_synthetic/`、`out_cli/`、生成的 SQLite 与 pipeline 快照仅本地，不进候选/外审包。
+
+## v22 Phase 5.1 快照一致性与输出安全
+
+- **单一快照**：`admission.load_snapshot` 在显式 `BEGIN ... ROLLBACK` 内一次读出并核验全部对象（meta/sessions/prices/factors/actions），
+  之后只使用不可变内存对象，不再保留连接；读取前后核对源 SHA，检测 `-wal/-shm` sidecar 并拒绝（`wal_sidecar_present`）。
+  `closed_loop` 全程使用该快照，核验后的并发提交不会影响行情/因子/事件。
+- **输出安全**：只接受新目录或**全空**专用目录；非空目录、symlink、`out` 为文件均拒绝（`output_not_fresh/output_unsafe`），
+  拒绝时不向该目录写任何文件；输入输出别名拒绝；缺库且输出安全新目录时写 `failure.json` 并退出 3。
+- **默认严格**：`closed_loop.run`/CLI 默认 `mode='real'`（必须确切 20 只已批准键集合）；合成测试与 `make_fixture` 显式 `mode='synthetic'`。
+- **测试**：16 项通过（准入/快照并发/默认严格/WAL/安全输出/结算等）；5.0 两套 42 项通过；Phase 1–3 零差异。
+- **复跑**：`make_fixture` exit 0（ok/c05，30/15）；`closed_loop --mode synthetic` exit 0；5.1 单测 exit 0；5.0 套件 exit 0。
+- **产物**：synthetic_is.sqlite3 sha `0fcdbae7…`、summary sha `22852ad8…`；生成目录仍仅本地留痕，不进候选/外审包。

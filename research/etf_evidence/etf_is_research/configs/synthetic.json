@@ -1,0 +1,12 @@
+{
+  "schema": "phase5.1-config/v1",
+  "note": "synthetic-only example; real IS library is not admitted until controller approval",
+  "database": "research/etf_evidence/etf_is_research/out_synthetic/synthetic_is.sqlite3",
+  "out": "research/etf_evidence/etf_is_research/out_synthetic/run",
+  "mode": "synthetic",
+  "initial_cash": "100000",
+  "portfolio_budget": "10000",
+  "per_symbol_budget": "5000",
+  "fee_rate": "0.0003",
+  "slippage_bps": 0
+}
