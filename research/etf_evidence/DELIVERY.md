@@ -241,3 +241,44 @@ python -B run_synthetic.py --out out
 | 主控 7 项 / v4 两项 | 7 / 2 通过 |
 
 示例：拆分生效日无指令、无持仓时 `orders.trades` 为空；有指令时仅取消被拆分证券的旧目标，其余订单照常。
+
+## v11 二次外审 BLOCK 六项修复（接管主控越权代码）
+
+| 项 | 改法 |
+| --- | --- |
+| P0-1 IS 未来事件泄露 | `write_db` 写库前按 `allowed = set(sessions)` 过滤：actions 用 `ex_date in allowed`，factors 用 `date in allowed`；新增测试把 OOS 期 action/factor 塞进 payload，断言 IS 库两者都不含该行 |
+| P0-2 受控开箱与预热锁 | 新增 `open_oos()` 上下文管理器：先追加 `SEAL_OPENED` 审计，再解密到临时目录，`try/finally` 无论正常或异常都删除明文；`decrypt` 改为私有 `_decrypt`。新增 `OosWindow`：`phase=='warmup'` 或 `date < eval_start` 一律 `metric_only`，`require_tradeable()` 直接抛 `PermissionError` |
+| P0-3 句柄与首日回绕 | `load_events` 改 `try/finally: db.close()`；`build()` 中 `position == 0` 抛 `ValueError`，不再 `sessions[-1]` 回绕 |
+| P1-4 除息日直接入账 | `Ledger.post_ex_date_cash()`：无 record/pay 日期时按除息日收盘持仓直接入现金（幂等）；已有显式登记路径保持不变 |
+| P1-5 口令与 chmod | 删除 `os.chmod`；口令只从 `OOS_PASSWORD` 或显式 `password_from_env_or_file(path)` 读取，缺失即 `RuntimeError`，绝不写工作区明文 |
+| P1-6 测试补齐 | 新增越界断言、开箱审计与临时明文清理（成功与失败）、warmup 禁止下单、口令缺失拒绝、除息直接入账三例、首日事件拒绝 |
+
+### 测试
+
+venv `D:/QuantLab/work/active/gbbq-venv/Scripts/python.exe`，`TMP/TEMP` 指向工作树内临时目录：
+
+`python -B -m unittest discover -s tests` → **64 项通过**（原 56 + 新增 8）。
+
+### 提交状态（BLOCKER）
+
+本会话无法完成 git 提交：worktree 的 git 目录在 `D:/QuantLab/repo/.git/worktrees/...`，`git add` 因沙箱拒绝写 `index.lock` 失败（`Permission denied`）。按约束未改权限、未绕过。改动已落盘在工作树，待有写权限的身份执行提交；建议提交信息：`Take over structured feed and OOS seal: fix IS leakage, controlled open, warm-up lock, ex-date cash, password source`。
+
+### 我不认同/需说明的点
+
+1. 原 56 项只有在 `gbbq-venv`（含 cryptography）下可跑；系统 `python` 无该包。测试命令应固定使用该 venv。
+2. `_decrypt` 改为私有只能降低误用，真正“不可绕过审计”仍需保管端权限隔离，本层无法保证。
+3. `build_factors.run()` 默认仍写 `etf-factors-002`（工作树外），未改默认以免影响既有流水线；如需严格限定写入范围，应改默认输出路径。
+4. 部分 py3.14 早期运行留下的无权限临时目录无法删除（ACL 拒绝），未强行改权限。
+
+## v12 P1-5 闭环（口令来源）
+
+- `__main__` 改为 `main(argv)` + `argparse`：只接受 `--password-file`（无默认值），删除硬编码的 `D:/QuantLab/work/active/oos-password-001.txt` 及其兜底读取。
+- `password_from_env_or_file()`：仅 `OOS_PASSWORD` 或显式路径；路径解析后若落在研究/工作区根（`FORBIDDEN_PASSWORD_ROOTS`，由模块自身路径推导）内、文件缺失或为空，一律 `RuntimeError`；`main` 捕获后打印并 `exit 2`。
+- 模块不再包含任何口令生成/写入逻辑：删除 `generate_password` 与 `os.chmod`，全文件无 `oos-password-001` 字符串、无写口令文件调用。
+- 新增三条测试：无环境变量且无显式路径时 CLI 退出 2 且不产生口令文件；工作区内口令路径被拒；工作区外的显式文件可读取。
+
+### 测试
+
+`gbbq-venv` + 工作树 TMP/TEMP：`python -B -m unittest discover -s tests` → **67 项通过**（v11 的 64 + 新增 3）。
+
+提交仍待有写权限身份执行（本会话 `index.lock` 被沙箱拒绝，未绕过）。

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -52,10 +54,11 @@ class SealTests(unittest.TestCase):
                               audit_path=self.audit)
         self.assertFalse((self.out / 'oos_dataset.sqlite3').exists())
         enc = self.out / 'oos_dataset.sqlite3.enc'
-        plain = oos_seal.decrypt(enc.read_bytes(), 'pw-2', meta['crypto'])
-        self.assertEqual(oos_seal.sha(plain), meta['oos']['plaintext_sha256'])
+        with oos_seal.open_oos(enc, 'pw-2', meta['crypto'], self.audit,
+                               meta['seal_id']) as path:
+            self.assertEqual(oos_seal.sha(path.read_bytes()), meta['oos']['plaintext_sha256'])
         with self.assertRaises(ValueError):
-            oos_seal.decrypt(enc.read_bytes(), 'wrong', meta['crypto'])
+            oos_seal._decrypt(enc.read_bytes(), 'wrong', meta['crypto'])
 
     def test_meta_contains_no_price_data(self):
         meta = oos_seal.build(self.payload, self.out, 'pw-3', is_last='2025-01-05', warmup=2,
@@ -70,11 +73,10 @@ class SealTests(unittest.TestCase):
     def test_warmup_rows_match_is_values(self):
         meta = oos_seal.build(self.payload, self.out, 'pw-4', is_last='2025-01-05', warmup=2,
                               audit_path=self.audit)
-        enc = (self.out / 'oos_dataset.sqlite3.enc').read_bytes()
-        plain = oos_seal.decrypt(enc, 'pw-4', meta['crypto'])
-        target = Path(self.tmp.name) / 'decrypted.sqlite3'
-        target.write_bytes(plain)
-        oos = oos_seal.read_db(target)
+        enc = self.out / 'oos_dataset.sqlite3.enc'
+        with oos_seal.open_oos(enc, 'pw-4', meta['crypto'], self.audit,
+                               meta['seal_id']) as target:
+            oos = oos_seal.read_db(target)
         is_db = oos_seal.read_db(self.out / 'is_dataset.sqlite3')
         for day in ('2025-01-04', '2025-01-05'):
             for symbol in self.payload['symbols']:
@@ -89,6 +91,77 @@ class SealTests(unittest.TestCase):
         lines = [json.loads(x) for x in self.audit.read_text(encoding='utf-8').splitlines()]
         self.assertEqual([x['seal_id'] for x in lines], ['seal-0', 'seal-1'])
         self.assertTrue(all(x['action'] == 'SEAL_CREATED' for x in lines))
+
+    def test_is_db_does_not_carry_future_actions_or_factors(self):
+        payload = sample_payload(SESSIONS)
+        payload['actions'].append(('sh.510300', '2025-01-07', 'cash_dividend', '1.0', '0', 1))
+        payload['factors'][('sh.510300', '2025-01-07')] = ('3', '2')
+        meta = oos_seal.build(payload, self.out, 'pw-7', is_last='2025-01-05', warmup=2,
+                              audit_path=self.audit)
+        is_db = oos_seal.read_db(self.out / 'is_dataset.sqlite3')
+        self.assertFalse([a for a in is_db['actions'] if a[1] > '2025-01-05'])
+        self.assertFalse([k for k in is_db['factors'] if k[1] > '2025-01-05'])
+
+    def test_open_oos_writes_audit_and_removes_plaintext_on_success_and_failure(self):
+        meta = oos_seal.build(self.payload, self.out, 'pw-8', is_last='2025-01-05', warmup=2,
+                              audit_path=self.audit)
+        enc = self.out / 'oos_dataset.sqlite3.enc'
+        with oos_seal.open_oos(enc, 'pw-8', meta['crypto'], self.audit, meta['seal_id']) as path:
+            self.assertTrue(path.exists())
+            opened_path = path
+        self.assertFalse(opened_path.exists())
+        lines = [json.loads(x) for x in self.audit.read_text(encoding='utf-8').splitlines()]
+        self.assertEqual([x['action'] for x in lines].count('SEAL_OPENED'), 1)
+        with self.assertRaises(ValueError):
+            with oos_seal.open_oos(enc, 'wrong', meta['crypto'], self.audit, 'bad'):
+                pass
+        leftovers = list(Path(self.tmp.name).glob('oos-open-*'))
+        self.assertEqual(leftovers, [])
+
+    def test_warmup_sessions_are_metric_only(self):
+        meta = oos_seal.build(self.payload, self.out, 'pw-9', is_last='2025-01-05', warmup=2,
+                              audit_path=self.audit)
+        window = oos_seal.OosWindow({'2025-01-04': 'warmup', '2025-01-05': 'warmup',
+                                     '2025-01-06': 'oos'}, '2025-01-06')
+        self.assertTrue(window.metric_only('2025-01-04'))
+        with self.assertRaises(PermissionError):
+            window.require_tradeable('2025-01-04')
+        window.require_tradeable('2025-01-06')
+
+    def test_password_is_never_written_to_the_workspace(self):
+        with self.assertRaises(RuntimeError):
+            oos_seal.password_from_env_or_file(None)
+
+    def test_cli_fails_without_env_or_explicit_owner_path(self):
+        env = {k: v for k, v in os.environ.items() if k != 'OOS_PASSWORD'}
+        proc = subprocess.run(
+            [sys.executable, '-B', str(HERE.parent / 'oos_seal.py')],
+            capture_output=True, text=True, env=env)
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertIn('OOS_PASSWORD', proc.stderr)
+        self.assertFalse((HERE.parent.parent / 'oos-password-001.txt').exists())
+
+    def test_password_file_inside_the_workspace_is_refused(self):
+        path = Path(self.tmp.name) / 'inside.txt'
+        path.write_text('secret', encoding='utf-8')
+        original = oos_seal.FORBIDDEN_PASSWORD_ROOTS
+        oos_seal.FORBIDDEN_PASSWORD_ROOTS = (Path(self.tmp.name),)
+        try:
+            with self.assertRaises(RuntimeError):
+                oos_seal.password_from_env_or_file(path)
+        finally:
+            oos_seal.FORBIDDEN_PASSWORD_ROOTS = original
+
+    def test_explicit_owner_file_is_read_when_outside_the_forbidden_roots(self):
+        path = Path(self.tmp.name) / 'owner.pwd'
+        path.write_text('owner-secret', encoding='utf-8')
+        os.environ.pop('OOS_PASSWORD', None)
+        original = oos_seal.FORBIDDEN_PASSWORD_ROOTS
+        oos_seal.FORBIDDEN_PASSWORD_ROOTS = ()
+        try:
+            self.assertEqual(oos_seal.password_from_env_or_file(path), 'owner-secret')
+        finally:
+            oos_seal.FORBIDDEN_PASSWORD_ROOTS = original
 
     def test_empty_oos_is_refused(self):
         with self.assertRaises(ValueError):

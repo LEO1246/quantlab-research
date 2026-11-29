@@ -23,11 +23,15 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
 def load_events(store: Path = STORE) -> list[dict]:
-    with sqlite3.connect(store) as db:
-        return [{'symbol': s, 'ex_date': d, 'kind': k, 'cash_per_share': c, 'share_ratio': r}
-                for s, d, k, c, r in db.execute(
-                    'SELECT symbol, ex_date, kind, cash_per_share, share_ratio '
-                    'FROM corporate_actions ORDER BY symbol, ex_date')]
+    db = sqlite3.connect(store)
+    try:
+        rows = list(db.execute(
+            'SELECT symbol, ex_date, kind, cash_per_share, share_ratio '
+            'FROM corporate_actions ORDER BY symbol, ex_date'))
+    finally:
+        db.close()
+    return [{'symbol': s, 'ex_date': d, 'kind': k, 'cash_per_share': c, 'share_ratio': r}
+            for s, d, k, c, r in rows]
 
 
 def load_panel(path: Path = PANEL):
@@ -44,6 +48,8 @@ def build(events: list[dict], symbols, sessions, closes) -> dict:
     for e in events:
         symbol, day = e['symbol'], e['ex_date']
         position = index[day]
+        if position == 0:
+            raise ValueError(f'no previous session for the first session {day} ({symbol})')
         previous = sessions[position - 1]
         prior = Fraction(closes[symbol, previous], 1000)
         if e['kind'] == 'cash_dividend':

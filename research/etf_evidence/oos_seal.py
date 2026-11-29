@@ -19,9 +19,11 @@ import json
 import os
 import secrets
 import sqlite3
-import string
 from datetime import datetime, timezone
 from pathlib import Path
+
+import contextlib
+import tempfile
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -58,13 +60,84 @@ def encrypt(plaintext: bytes, password: str, salt: bytes | None = None) -> tuple
     return blob, params
 
 
-def decrypt(blob: bytes, password: str, params: dict) -> bytes:
+def _decrypt(blob: bytes, password: str, params: dict) -> bytes:
     salt = base64.b64decode(params['salt_b64'])
     nonce, body = blob[:12], blob[12:]
     try:
         return AESGCM(derive_key(password, salt, params['iterations'])).decrypt(nonce, body, salt)
     except InvalidTag as exc:  # wrong password or tampered ciphertext
         raise ValueError('decryption failed: wrong password or tampered file') from exc
+
+
+#: directories a password file must never live in (research worktrees and the repo)
+HERE = Path(__file__).resolve().parent
+FORBIDDEN_PASSWORD_ROOTS = (HERE.parents[1], HERE.parents[2], HERE.parents[3])
+
+
+def password_from_env_or_file(path: Path | None = None) -> str:
+    """Passwords come from OOS_PASSWORD or an explicitly supplied owner file.
+
+    There is no default path. A path inside the research/worktree area is refused so a
+    password can never be read from (or written to) the workspace.
+    """
+    password = os.environ.get('OOS_PASSWORD')
+    if password:
+        return password
+    if path is None:
+        raise RuntimeError('no OOS password supplied: set OOS_PASSWORD or pass --password-file')
+    candidate = Path(path).resolve()
+    for root in FORBIDDEN_PASSWORD_ROOTS:
+        root = Path(root).resolve()
+        if candidate == root or root in candidate.parents:
+            raise RuntimeError(f'password file must live outside the research workspace: {candidate}')
+    if not candidate.is_file():
+        raise RuntimeError(f'password file is missing: {candidate}')
+    content = candidate.read_text(encoding='utf-8').strip()
+    if not content:
+        raise RuntimeError(f'password file is empty: {candidate}')
+    return content
+
+
+@contextlib.contextmanager
+def open_oos(enc_path: Path, password: str, params: dict, audit_path: Path, seal_id: str):
+    """Controlled opening: append SEAL_OPENED, decrypt to a temp file, always shred it."""
+    audit_path.parent.mkdir(parents=True, exist_ok=True)
+    entry = {'ts_utc': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+             'action': 'SEAL_OPENED', 'seal_id': seal_id,
+             'ciphertext_sha256': sha(Path(enc_path).read_bytes())}
+    with audit_path.open('a', encoding='utf-8') as handle:
+        handle.write(json.dumps(entry, ensure_ascii=False) + '\n')
+    folder = tempfile.mkdtemp(prefix='oos-open-')
+    plain = Path(folder) / 'oos.sqlite3'
+    try:
+        plain.write_bytes(_decrypt(Path(enc_path).read_bytes(), password, params))
+        yield plain
+    finally:
+        try:
+            if plain.exists():
+                plain.unlink()
+        finally:
+            try:
+                Path(folder).rmdir()
+            except OSError:
+                pass
+
+
+class OosWindow:
+    """Hard lock: warm-up rows are metric-only and can never place an order."""
+
+    def __init__(self, phases: dict[str, str], eval_start: str):
+        self.phases = dict(phases)
+        self.eval_start = eval_start
+
+    def metric_only(self, day: str) -> bool:
+        return self.phases.get(day) == 'warmup' or day < self.eval_start
+
+    def require_tradeable(self, day: str) -> None:
+        if self.metric_only(day):
+            raise PermissionError(f'{day} is warm-up/metric-only: orders are forbidden')
+        if self.phases.get(day) != 'oos':
+            raise PermissionError(f'{day} is not an evaluation session')
 
 
 def split_sessions(sessions: list[str], is_last: str, warmup: int) -> tuple[list[str], list[str], list[str]]:
@@ -89,7 +162,8 @@ def write_db(path: Path, sessions: list[str], phase_of: dict[str, str], prices, 
         allowed = set(sessions)
         db.executemany('INSERT INTO prices VALUES (?,?,?,?,?,?)',
                        [(s, d, *ohlc) for (s, d), ohlc in prices.items() if d in allowed])
-        db.executemany('INSERT INTO actions VALUES (?,?,?,?,?,?)', actions)
+        db.executemany('INSERT INTO actions VALUES (?,?,?,?,?,?)',
+                       [row for row in actions if row[1] in allowed])
         db.executemany('INSERT INTO factors VALUES (?,?,?,?)',
                        [(s, d, n, den) for (s, d), (n, den) in factors.items() if d in allowed])
         db.executemany('INSERT INTO meta VALUES (?,?)',
@@ -143,7 +217,7 @@ def build(payload: dict, out: Path, password: str, is_last: str, warmup: int,
     enc = out / 'oos_dataset.sqlite3.enc'
     enc.write_bytes(blob)
 
-    roundtrip_ok = decrypt(enc.read_bytes(), password, params) == plain
+    roundtrip_ok = _decrypt(enc.read_bytes(), password, params) == plain
     if not roundtrip_ok:
         raise RuntimeError('round-trip verification failed; plaintext kept for inspection')
     oos_db.unlink()  # plaintext removed only after a verified round trip
@@ -201,28 +275,28 @@ def load_master(panel_path: Path, factors_path: Path, actions_db: Path) -> dict:
             'factors': facts, 'actions': actions}
 
 
-def generate_password(length: int = 32) -> str:
-    alphabet = string.ascii_letters + string.digits
-    return ''.join(secrets.choice(alphabet) for _ in range(length))
-
-
-if __name__ == '__main__':
+def main(argv=None) -> int:
+    import argparse
     import sys
 
-    panel = Path('D:/QuantLab/work/active/etf-evidence-long-is-001/panel.json')
-    factors = Path('D:/QuantLab/work/active/etf-factors-002/factors.json')
-    actions = Path('D:/QuantLab/work/active/etf-actions-store-001/corporate_actions.sqlite3')
-    custody = Path('D:/QuantLab/work/active/oos-custody-001')
-    password_file = Path('D:/QuantLab/work/active/oos-password-001.txt')
-
-    password = os.environ.get('OOS_PASSWORD')
-    if not password:
-        if password_file.exists():
-            password = password_file.read_text(encoding='utf-8').strip()
-        else:
-            password = generate_password()
-            password_file.write_text(password + '\n', encoding='utf-8')
-            os.chmod(password_file, 0o600)
+    parser = argparse.ArgumentParser(description='Seal the OOS slice (password from env or owner file)')
+    parser.add_argument('--password-file', type=Path, default=None,
+                        help='owner-provided password file outside the research workspace')
+    parser.add_argument('--panel', type=Path,
+                        default=Path('D:/QuantLab/work/active/etf-evidence-long-is-001/panel.json'))
+    parser.add_argument('--factors', type=Path,
+                        default=Path('D:/QuantLab/work/active/etf-factors-002/factors.json'))
+    parser.add_argument('--actions-db', type=Path,
+                        default=Path('D:/QuantLab/work/active/etf-actions-store-001/corporate_actions.sqlite3'))
+    parser.add_argument('--custody', type=Path,
+                        default=Path('D:/QuantLab/work/active/oos-custody-001'))
+    args = parser.parse_args(argv)
+    try:
+        password = password_from_env_or_file(args.password_file)
+    except RuntimeError as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 2
+    panel, factors, actions, custody = args.panel, args.factors, args.actions_db, args.custody
     payload = load_master(panel, factors, actions)
     meta = build(payload, custody, password, is_last='2025-12-31', warmup=250,
                  audit_path=custody / 'oos_audit.jsonl')
@@ -230,4 +304,9 @@ if __name__ == '__main__':
                       'oos_sessions': meta['oos']['sessions'],
                       'warmup': meta['oos']['warmup_sessions'],
                       'ciphertext_bytes': meta['oos']['ciphertext_bytes'],
-                      'password_file': str(password_file)}, ensure_ascii=False))
+                      'password_source': 'env-or-explicit-owner-file'}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

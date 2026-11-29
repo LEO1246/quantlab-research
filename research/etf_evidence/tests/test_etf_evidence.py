@@ -191,6 +191,31 @@ class SplitInventoryTests(unittest.TestCase):
         self.assertEqual(book.cash, D(7))
 
 
+class ExDateCashPostingTests(unittest.TestCase):
+    def test_cash_is_posted_at_the_ex_date_close_when_only_the_ex_date_is_known(self):
+        action = dividend(record_date=None, pay_date=None)
+        book = ledger.Ledger(cash=D("0.00"))
+        book.positions = {"SYN.A": D(100)}
+        book.post_ex_date_cash(action)
+        self.assertEqual(book.cash, D("100.00"))
+        self.assertEqual(book.receivable, D("0.00"))
+
+    def test_explicit_record_pay_path_still_works(self):
+        action = dividend()
+        book = ledger.Ledger(cash=D("0.00"))
+        book.positions = {"SYN.A": D(100)}
+        book.freeze_entitlement(action)
+        book.post_ex_date_cash(action)
+        self.assertEqual(book.cash, D("100.00"))
+        self.assertEqual(book.receivable, D("0.00"))
+
+    def test_posting_without_a_holding_is_refused(self):
+        action = dividend(record_date=None, pay_date=None)
+        book = ledger.Ledger(cash=D("0.00"))
+        with self.assertRaises(evidence.EvidenceError):
+            book.post_ex_date_cash(action)
+
+
 class StatusTests(unittest.TestCase):
     def test_open_price_alone_is_unknown(self):
         status = contracts.trading_status("SYN.A", "2025-01-06",

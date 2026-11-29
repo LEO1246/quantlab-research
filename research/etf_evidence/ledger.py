@@ -136,6 +136,30 @@ class Ledger:
                 "odd_lot": {symbol: odd_lot},
                 "cash_unchanged": self.cash}
 
+    def post_ex_date_cash(self, action: CorporateAction, qty: Decimal | None = None):
+        """Book a cash distribution at the ex-date close when record/pay dates are absent.
+
+        The explicit record/pay path (freeze -> receivable -> pay) stays available and
+        unchanged; this is the fallback for evidence that only carries the ex-date.
+        """
+        if action.kind != "cash_dividend":
+            raise EvidenceError("only cash dividends post cash")
+        key = action.event_id + ":direct"
+        if key in self.applied:
+            return
+        if action.event_id in self.locked:
+            if action.event_id + ":receivable" not in self.applied:
+                self.mark_ex_date(action)
+            self.pay(action)
+            self.applied.add(key)
+            return
+        shares = self.positions.get(action.symbol, Decimal(0)) if qty is None else qty
+        if shares <= 0:
+            raise EvidenceError(f"no holding in {action.symbol} to receive the distribution")
+        amount = money(shares * Decimal(action.cash_per_share))
+        self.cash = money(self.cash + amount)
+        self.applied.add(key)
+
     def opening_budget(self, prices: dict) -> dict:
         shares = {symbol: qty for symbol, qty in self.positions.items()}
         value = sum((qty * Decimal(str(prices[s])) for s, qty in shares.items()), Decimal("0.00"))

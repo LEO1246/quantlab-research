@@ -104,6 +104,14 @@ class FactorMathTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_factors.build(bad, ['SYN.A'], ['2025-01-07', '2025-01-08'], closes)
 
+    def test_first_session_event_is_refused_instead_of_reading_the_last_day(self):
+        events = [{'symbol': 'SYN.A', 'ex_date': '2025-01-06', 'kind': 'share_change',
+                   'cash_per_share': '0', 'share_ratio': '2'}]
+        sessions = ['2025-01-06', '2025-01-07']
+        closes = {('SYN.A', s): 10000 for s in sessions}
+        with self.assertRaises(ValueError):
+            build_factors.build(events, ['SYN.A'], sessions, closes)
+
     def test_factor_only_applies_from_ex_date(self):
         events = [{'symbol': 'SYN.A', 'ex_date': '2025-01-09', 'kind': 'share_change',
                    'cash_per_share': '0', 'share_ratio': '2'}]
