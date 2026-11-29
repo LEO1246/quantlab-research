@@ -171,7 +171,7 @@ def _verify_causal(sessions, prices, factors, actions):
     events = {}
     for action in actions:
         events.setdefault(action['symbol'], []).append(action)
-    closes = {(symbol, date): close / 1000
+    closes = {(symbol, date): close
               for (symbol, date), (open_, high, low, close) in prices.items()}
     for symbol in {s for s, _ in prices}:
         cumulative = Fraction(1)
@@ -182,7 +182,7 @@ def _verify_causal(sessions, prices, factors, actions):
             for action in by_date.get(date, []):
                 if action['kind'] == 'cash_dividend':
                     previous = sessions[index - 1] if index else None
-                    prior = Fraction(str(closes.get((symbol, previous), 0)))
+                    prior = Fraction(closes.get((symbol, previous), 0), 1000)
                     cash = Fraction(action['cash_per_share'])
                     if prior <= 0 or not (0 < cash < prior):
                         raise AdmissionError('factor_not_economic', f'{symbol}:{date}')

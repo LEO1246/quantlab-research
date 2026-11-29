@@ -201,6 +201,36 @@ class FreshnessAndSettlementTests(unittest.TestCase):
         self.assertEqual(result['execution']['price'], 'open proxy (BAR_OPEN_PROXY), disclosed; not a quote')
 
 
+class PreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.folder = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_segments_too_short_is_a_safe_refusal_receipt(self):
+        db = make_database(self.folder / 'short.db', sessions=days(24), mode='intraday')
+        code = closed_loop.main(['--database', str(db), '--out', str(self.folder / 'out'),
+                                 '--mode', 'synthetic'])
+        self.assertEqual(code, 3)
+        failure = json.loads((self.folder / 'out' / 'failure.json').read_text(encoding='utf-8'))
+        self.assertEqual(failure['reason'], 'segments_too_short')
+
+    def test_two_clean_runs_agree_on_diagnostics_signal_and_digest(self):
+        db = make_database(self.folder / 'ok.db', sessions=days(45), mode='intraday')
+        import shutil
+        first = closed_loop.run(db, self.folder / 'one', mode='synthetic')
+        second = closed_loop.run(db, self.folder / 'two', mode='synthetic')
+        self.assertEqual(first['diagnostics_sha256'], second['diagnostics_sha256'])
+        self.assertEqual(first['signal_sha256'], second['signal_sha256'])
+        # digest embeds the configured input paths, so compare a clean rerun at the
+        # same logical path instead of pretending cross-directory digests match
+        shutil.rmtree(self.folder / 'one')
+        repeat = closed_loop.run(db, self.folder / 'one', mode='synthetic')
+        self.assertEqual(first['pipeline']['digest'], repeat['pipeline']['digest'])
+
+
 class LoopTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

@@ -115,7 +115,8 @@ def run(database: Path, out: Path, mode: str = 'real', pool=None,
     screen_days, validation_days = split_sessions(sessions)
     if len(screen_days) < 20 or len(validation_days) < 5:
         raise admission.AdmissionError('segments_too_short',
-                                       f'{len(screen_days)}/{len(validation_days)}')
+                                       f'{len(screen_days)}/{len(validation_days)}',
+                                       safe_output=True)
     actions = snapshot['actions']
     screen_panel = panel_from_snapshot(snapshot, screen_days, receipt['pool'])
     library = build_library(screen_panel, screen_days)

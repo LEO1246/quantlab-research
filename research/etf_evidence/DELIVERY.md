@@ -530,3 +530,74 @@ D:/QuantLab/work/active/gbbq-venv/Scripts/python.exe -B -m etf_is_research.close
 - 合成故障注入：回执写失败、发布失败、**最终路径被并发抢先创建**（既存 DB 字节不变、我们的回执被清理）、已存在空目录拒绝；
   真实产物未重跑。
 - 自测：5.1 单测 **27 项通过**；5.0 两套 42 项通过；`make_fixture` 合成闭环 exit 0；Phase 1–3 零差异。
+
+## v27 Phase 5.2 策略 Agent（合成）
+
+**三项 P1**：`segments_too_short` 携带 `safe_output=True` → 安全新目录写 `failure.json`、exit 3；
+因果核验改用 `Fraction(close_int, 1000)`；两次端到端合成在**同一逻辑路径**干净重跑比较
+`diagnostics_sha256`/`signal_sha256`/`pipeline.digest`（跨目录时只比较前两者，digest 含配置路径，已在测试注释披露）。
+
+**新增 `strategy_agent/`**
+- `cards.py`：因子卡 JSON 契约（版本、card_id、parent、hypothesis、dsl、expected_failure_modes；变异另需 target_metric/change_reason）；
+  严格字段集合、类型、≤8KB、重复键、路径/工具/代码字样、DSL 白名单校验；`canonical_dsl` 归一化去重。
+- `boundary.py`：纯文本边界，`capabilities=()`；诊断投影只保留白名单指标（价格/持仓被剥离）；文本里的 `tool_calls` 等
+  作为非法卡字段被拒；`Executor` 不对文本中的调用做任何派发。
+- `budget.py`：只追加 `budget_ledger.jsonl`，固定 experiment_id/指纹绑定；批次 0/1/2，上限 24/20/20、总 64；
+  越级/倒序/重启续配额/超限整体拒绝；`O_EXCL` 本地锁防并发；缺失/损坏/截断/头不一致一律失败关闭，不自动重建。
+- `session.py`：批次提交→结构去重→确定性合成指标→筛选；`validate_once` 状态文件保证后段只跑一次；变异必须先指向已评父卡。
+
+**测试**：合成 77 项通过（5.1 前置 29 + 策略 6 + 5.0 两套 42）；全部无真实数据、无工具、无外部服务；
+`tools`/文件/网络能力为零（capabilities 为空，submit 不触 I/O）；预算 24/20/20、第 65 次拒绝、锁冲突/损坏/缺失/乱序均有反例。
+
+**命令**：`python -B -m unittest tests.test_etf_is_research tests.test_strategy_agent tests.test_factor_dsl tests.test_pipeline` → exit 0。
+
+**限制**：Agent 为合成文本桩，未接真实模型或管道；预算/并发只覆盖受控执行器边界，不宣称抵御本机手工篡改；
+后段一次验证仅合成演示；未读真实 IS/OOS/财报，未改 Phase 1–4.1 与撮合。
+
+## v28 Phase 5.2 A/B/C 修订（合成）
+
+- **A 预算**：`budget.py` 重写为单一 `budget_ledger.jsonl` 状态机（header/batch_open/attempt/attempt_result/batch_end/finalized/validation_reserved/validation_succeeded|failed）；
+  批次先声明条数并按 24/20/20 与总 64 整体校验，超限整批拒绝且不评估；每条目在锁内**先写 reserved（含原文 sha256）再解析/去重/评估**，无效/重复/中断都不退款；
+  严格 JSONL（末行 newline、未知事件、序号/阶段/字段/caps/experiment_id 校验），截断即失败关闭；`O_EXCL` 锁；finalized/reserved 后禁止新批。
+- **B 后段**：`session.freeze()` 固定顺序首张合格卡并 append finalized；`validate_once` 在锁内 append `validation_reserved` + fsync 后才调用后段，
+  失败/崩溃/重复调用均永久消耗，二次调用拒绝；摘要哈希仅在成功后追加为回执；后段结果不进入 `screen()` 投影。
+- **C 实接**：`engine.py` 生成 20 只已批准键的合成 SQLite，经 5.1 `admission.load_snapshot`（synthetic 模式）与分段，卡片用 `factor_dsl.diagnostics.evaluate`
+  （前 2/3 + 固定参考库去重）实评，后段经 `pipeline.run` 实跑；测试断言成交笔数 >0、筛选报告无后段字段、前后段日期不相交。
+- **测试**：本 worktree 合成 `unittest ...` 全绿（5.1 前置 29 + 策略 8 + 5.0 42）；三项 P1 保留（segments failure.json、Fraction(close,1000)、两次运行哈希一致）。
+- **限制**：仍为合成数据，无真实模型调用；预算/并发只在受控执行器进程内成立；跨会话恢复依赖账本封闭校验。
+
+## v29 Phase 5.2 账本 v3（replay 唯一权威）
+
+- 账本事件带全局单调 `attempt_no`，结果按 attempt_no 一一关联；同 card_id 重复结果作为 duplicate 拒绝、不再污染实验；
+  被接受卡持久保存 canonical card JSON + 安全指标（coverage/RankIC/ICIR/单调/换手/去重/资格/原因）。
+- `Session` 每次启动从账本 `_replay()` 还原卡、指标、顺序与谱系；重建后可继续 screen/freeze/validate（测试）。
+- 变体必须非空 parent 且指向**更早批次**已评卡；batch 0 带 parent 判 invalid；跨批同 card_id 判 duplicate，不覆盖。
+- `freeze()` 只从 replay 资格选首张，无晋级 append `finalized/no_advance`；`validate()` 输出固定派生自实验目录，
+  锁内 `validation_reserved`+fsync 后才执行，成功后同锁追加摘要；二次调用/未预约结果/重复键/截断/未知事件均失败关闭。
+- 绑定：header 记录输入 SHA、池、分段指纹；Session 校验 binding 不一致即拒。
+- 合成扰动：后段 OHLC 变体下前段 screen 反馈逐字节相同，后段仍有非空成交（测试）。
+- 测试：本 worktree 全套合成 81 项通过（5.1 29 + 策略 10 + 5.0 42）。
+- 限制：仍合成数据、无真实模型；budget 只保证受控执行器边界；后段扰动以新建引擎快照验证。
+
+## v30 Phase 5.2 四个合同反例收口
+
+- **freeze 只能由账本导出**：`Budget.finalize()` 不再接受卡 ID 或手工 no_advance；锁内按持久结果的首个 eligible 决定，
+  无 eligible 才 no_advance；replay 校验 finalized 必须等于当时首个 eligible（否则 ledger 失败）。
+- **Session 每次读账本**：`screen()` 刷新 state 并重建卡/谱系/去重键；`submit()` 在取得批次锁后从 `state(allow_open=True)`
+  重建旧 ID/谱系/key，不信任对象缓存；旧 Session 能看到另一 Session 写入的批次并正确 finalize。
+- **binding 由引擎推导**：header 绑定实际准入快照 SHA、会话数、固定合同指纹（池/分段/费用/预算/参考表达式）；
+  Session 每次启动与消费核对，不同 Engine 复用同一账本直接拒绝；验证只从绑定快照执行。
+- **纯文本边界**：固定算子说明 + 稳定 JSON（枚举 reason、dedup，数值有限性、配额严格类型）；不再用 `repr`；
+  哨兵字段（prices/backtest_nav/tool/path）不进 prompt；工具字段提交判非法卡。整条桩交互测试证明 Agent 只收到前段投影。
+- **新增**：并行 Session 锁冲突、真实子进程重建 screen、后段扰动前段反馈逐字节相同且后段 trades>0、
+  同批重复 ID、跨批覆盖、无父卡、insufficient 不可冻结。
+- **测试**：本 worktree 合成 **86 项通过**（5.1 29 + 策略 15 + 5.0 42）。仍合成、无真实模型/数据、未改封板、未合并推送。
+
+## v31 Phase 5.2 最后两条合同反例
+
+- **相关变体**：`engine.evaluate(card, prior_cards=…)` 在筛选段把 replay 中更早 eligible 卡（含同批已评）重算矩阵追加到参考库，
+  再运行去重；close/open 与 close/open+1 相关性 1 → 第二张照常计预算但不晋级；结构去重保留，跨重启由账本 replay 决定。
+- **旧 Session 验证**：`validate()` 先刷新账本、校验 binding、replay 出已冻结卡并确认可执行，再预约与执行；
+  不再使用初始化缓存。旧实例执行一次且 trades>0，其他实例/进程在 reservation 后一律拒绝。
+- **文本桩实测接线**：prompt → 桩回复 → `boundary.submit` → `Session.submit` 全链路，证明 Agent 只拿前段投影指标。
+- 测试：本 worktree 合成 **89 项通过**（5.1 29 + 策略 18 + 5.0 42）。
