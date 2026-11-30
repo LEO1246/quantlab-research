@@ -1,0 +1,9 @@
+# 本地研究产物与运行输出，不进入版本库
+research/etf_evidence/out*/
+research/etf_evidence/**/out_*/
+research/etf_evidence/*.sqlite3
+research/etf_evidence/**/*.sqlite3
+research/etf_evidence/**/*.enc
+research/etf_evidence/**/__pycache__/
+.agent-teams/
+*.pyc
